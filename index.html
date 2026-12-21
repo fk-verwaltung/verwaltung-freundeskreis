@@ -106,6 +106,11 @@ nav.side{padding-top:max(20px,env(safe-area-inset-top))}
 .tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--skyl);margin-left:6px}.tl li{position:relative;padding:0 0 14px 16px}.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--pri2)}
 .tl .m{font-size:13px;color:var(--mut)}.tl .k{font-weight:500}
 a.lnk{color:var(--pri2)}
+.goal{background:light-dark(#F3F6F8,#112a3a);color:var(--ink);border:1px solid var(--line)}
+.goal .big{color:var(--pri2)}.goal .big small,.goal .gm,.goal .leg,.goalrow span{color:var(--mut)}
+.goal .bar{height:14px;background:var(--line);border-radius:7px}.goal .bar .a{background:var(--pri2)}.goal .bar .e{background:#79A9D6;opacity:1}
+.goalrow div{border-top-color:var(--line)}.goalrow b{color:var(--ink)}
+#kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.goal .big{font-size:clamp(34px,5vw,50px)}.kpi{border-color:var(--line)}.kpi b{color:var(--pri2)}.kpi em{color:var(--mut)}
 .sortb{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center;color:inherit;padding:4px 0;min-height:30px}
 .sortb:hover{color:var(--ink)}.sortb:focus-visible{outline:2px solid var(--gold)}th[aria-sort] .sortb{color:var(--ink);font-weight:700}
 .sortb i{font-style:normal;font-size:11px;opacity:.4}th[aria-sort] .sortb i{opacity:1}
@@ -174,14 +179,14 @@ a.lnk{color:var(--pri2)}
 <div id="gErr"></div>
 <!-- ÜBERSICHT -->
 <section id="v-uebersicht" class="view">
-  <div class="head"><div><h1>Übersicht Freundeskreis</h1><p class="sub" id="dSub"></p></div><button class="btn" id="reload">Aktualisieren</button></div>
+  <div class="head"><div><h1>Übersicht Freundeskreis</h1><p class="sub" id="dSub"></p></div><div class="exp"><button class="btn" id="dPdf">Als PDF für den Vorstand</button><button class="btn" id="reload">Aktualisieren</button></div></div>
   <div class="card goal">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end">
-      <div><div style="color:#CADBEA;font-size:15px">Zugesagtes Monatsvolumen</div><div class="big" id="gBig"></div></div>
-      <div style="text-align:right;color:#CADBEA;font-size:15px" id="gGoal"></div>
+      <div><div class="gm" style="font-size:15px">Zugesagtes Monatsvolumen</div><div class="big" id="gBig"></div></div>
+      <div class="gm" style="text-align:right;font-size:15px" id="gGoal"></div>
     </div>
     <div class="bar" role="img" id="gBar"></div>
-    <div class="leg"><span style="--c:#F2BA00">Aktive Freunde (in OPTIGEM erfasst)</span><span style="--c:#a98a2a">Formular eingegangen, Erfassung offen</span><span style="--c:#1f4b66">Verbleibender Bedarf</span></div>
+    <div class="leg"><span style="--c:var(--pri2)">Aktive Freunde (in OPTIGEM erfasst)</span><span style="--c:#79A9D6">Formular eingegangen, Erfassung offen</span><span style="--c:var(--line)">Verbleibender Bedarf</span></div>
     <div class="goalrow" id="gRow"></div>
   </div>
   <p class="note" style="margin:8px 2px 18px">Alle Beträge sind Zusagen, keine bestätigten Zahlungseingänge. Monatsvolumen = monatliche Zahlung + jährliche Zahlung / 12, berechnet aus Spendenbetrag und Zahlungsintervall.</p>
@@ -504,7 +509,7 @@ function dash(){
   const mvA=sum(A,'mv'),mvE=sum(E,'mv'),mv=mvA+mvE,jv=sum(Z,'jv');
   $('#dSub').textContent=`Stand ${dDE(TODAY)}, ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr · ${C.length} Kontakte aus „${CFG.l1}“`;
   $('#gBig').innerHTML=esc(eur(mv))+' <small>von '+esc(eur(GOAL))+'</small>';
-  $('#gGoal').innerHTML=`Ziel ${esc(eur(GOAL))} pro Monat<br><b style="color:#fff;font-size:22px">${(mv/GOAL*100).toLocaleString('de-DE',{maximumFractionDigits:1})} % erreicht</b>`;
+  $('#gGoal').innerHTML=`Ziel ${esc(eur(GOAL))} pro Monat<br><b style="color:var(--pri2);font-size:22px">${(mv/GOAL*100).toLocaleString('de-DE',{maximumFractionDigits:1})} % erreicht</b>`;
   $('#gBar').innerHTML=`<i class="a" style="width:${Math.min(100,mvA/GOAL*100)}%"></i><i class="e" style="width:${Math.min(100-Math.min(100,mvA/GOAL*100),mvE/GOAL*100)}%"></i>`;
   $('#gRow').innerHTML=[[eur(mvA),'davon aktive Freunde'],[eur(mvE),'davon Erfassung offen'],[eur(Math.max(0,GOAL-mv)),'noch offen pro Monat'],[eur(jv),'Jahresvolumen von '+eur(GOAL*12)]].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const since=addDays(TODAY,-30),neu=Z.filter(c=>c.anfrage>=since);
@@ -653,7 +658,7 @@ function xlsx(list){
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
 const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,611,278,556,500,1000,556,556,333,1000,667,333,1000,611,611,611,611,278,278,500,500,350,556,1000,333,1000,556,333,944,611,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
 const W1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
-const ansi=s=>Array.from(String(s??'').replace(/\s+/g,' '),ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127||c>=160&&c<256)return String.fromCharCode(c);return W1252[c]?String.fromCharCode(W1252[c]):'?'}).join('');
+const ansi=s=>Array.from(String(s??'').replace(/\s+/g,' '),ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127||c>=128&&c<256)return String.fromCharCode(c);return W1252[c]?String.fromCharCode(W1252[c]):'?'}).join('');
 const pw=(s,sz,b)=>{const t=b?HB:HW;let w=0;for(const ch of s){const c=ch.charCodeAt(0);w+=t[c-32]||556}return w*sz/1000};
 const fit=(s,sz,b,max)=>{s=ansi(s);if(pw(s,sz,b)<=max)return s;while(s&&pw(s+'\x85',sz,b)>max)s=s.slice(0,-1);return s+'\x85'};
 const pesc=s=>s.replace(/[\\()]/g,m=>'\\'+m);
@@ -692,6 +697,72 @@ $('#xXlsx').onclick=e=>{try{deliver(xlsx(curList()),fname('xlsx'))}catch(x){flas
 $('#xPdf').onclick=e=>{try{deliver(pdf(curList()),fname('pdf'))}catch(x){flash(e.currentTarget,'Fehler: '+x.message)}};
 $('#csv').onclick=async e=>{const b=e.currentTarget,h='Name;Ort;Status;Spendenbetrag;Intervall;Monatsvolumen;Freundesbrief;Letzter Kontakt;Wiedervorlage\n'+curList().map(c=>[c.name,c.ort,c.stRaw,String(c.betrag).replace('.',','),c.iv==='j'?'jährlich':c.iv==='m'?'monatlich':'',c.mv.toFixed(2).replace('.',','),NL[c.nl],dDE(lastOf(c)),dDE(c.wv)].map(v=>String(v).replace(/[;\n]/g,',')).join(';')).join('\n');
   try{await navigator.clipboard.writeText(h);flash(b,'Kopiert')}catch{flash(b,'Kopieren nicht möglich')}};
+
+/* ---------- Übersicht als PDF (One-Pager für den Vorstand) ---------- */
+function dashPdf(){
+  const PW=595,PH=842,M=40,IW=PW-2*M,Y=y=>(PH-y).toFixed(2);
+  const rgb=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');
+  const T=(x,y,s,sz,b,col,al)=>{s=ansi(s);const w=pw(s,sz,b),xx=al==='r'?x-w:al==='c'?x-w/2:x;return `BT /${b?'F2':'F1'} ${sz} Tf ${rgb(col||'#10232F')} rg ${xx.toFixed(2)} ${Y(y)} Td (${pesc(s)}) Tj ET\n`};
+  const R=(x,y,w,h,fill,stroke)=>(fill?`${rgb(fill)} rg `:'')+(stroke?`${rgb(stroke)} RG 0.7 w `:'')+`${x.toFixed(2)} ${(PH-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill&&stroke?'B':fill?'f':'S'}\n`;
+  const Ln=(x1,y1,x2,y2,col,w)=>`${rgb(col)} RG ${w||0.5} w ${x1.toFixed(2)} ${Y(y1)} m ${x2.toFixed(2)} ${Y(y2)} l S\n`;
+  const pct=v=>(v*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+  const A=C.filter(c=>c.st==='A'),E=C.filter(c=>c.st==='E'),O=C.filter(c=>c.st==='O'),X=C.filter(c=>c.st==='X'),Z=[...A,...E];
+  const mvA=sum(A,'mv'),mvE=sum(E,'mv'),mv=mvA+mvE,jv=sum(Z,'jv'),since=addDays(TODAY,-30),neu=Z.filter(c=>c.anfrage>=since);
+  let s='';
+  // Kopf (dezent, hell)
+  const RR=(x,y,w,h,r,fill,stroke,lw)=>{const k=.5523*r,yb=PH-y-h,yt=PH-y,f=v=>v.toFixed(2);
+    return (fill?`${rgb(fill)} rg `:'')+(stroke?`${rgb(stroke)} RG ${lw||0.7} w `:'')+`${f(x+r)} ${f(yb)} m ${f(x+w-r)} ${f(yb)} l ${f(x+w-r+k)} ${f(yb)} ${f(x+w)} ${f(yb+r-k)} ${f(x+w)} ${f(yb+r)} c ${f(x+w)} ${f(yt-r)} l ${f(x+w)} ${f(yt-r+k)} ${f(x+w-r+k)} ${f(yt)} ${f(x+w-r)} ${f(yt)} c ${f(x+r)} ${f(yt)} l ${f(x+r-k)} ${f(yt)} ${f(x)} ${f(yt-r+k)} ${f(x)} ${f(yt-r)} c ${f(x)} ${f(yb+r)} l ${f(x)} ${f(yb+r-k)} ${f(x+r-k)} ${f(yb)} ${f(x+r)} ${f(yb)} c h ${fill&&stroke?'B':fill?'f':'S'}\n`};
+  s+=T(M,46,'Freundeskreis · Aktueller Stand',18,1,'#10364E')+T(M,63,'Benjamin Wirtz · Geschäftsführer der Paul-Gerhardt-Schule Kaiserslautern',9,0,'#526F82')+T(M,77,`Stand ${dDE(TODAY)} · Mittragen. Mitbeten. Mitgestalten.`,9,0,'#526F82');
+  s+=R(M,94,IW,1.2,'#F2BA00');
+  let img=null;try{const li=document.querySelector('.logo img'),lw=li.naturalWidth||360,lh=li.naturalHeight||120,cw=480,ch=Math.round(cw*lh/lw),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cw,ch);x.drawImage(li,0,0,cw,ch);
+    img={w:cw,h:ch,data:atob(cv.toDataURL('image/jpeg',.92).split(',')[1])}}catch{}
+  if(img){const bw=122,bh=58,bx=PW-M-bw,by=24;s+=RR(bx,by,bw,bh,9,'#FFFFFF','#DFE6EB',0.8);const iw=bw-22,ih=Math.min(bh-16,iw*img.h/img.w),iw2=ih*img.w/img.h;s+=`q ${iw2.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(bx+(bw-iw2)/2).toFixed(2)} ${(PH-by-(bh+ih)/2).toFixed(2)} cm /Im1 Do Q\n`}
+  // Zielblock (hell, abgerundet)
+  const gy=112,gh=150;s+=RR(M,gy,IW,gh,10,'#F3F6F8','#E3E9ED',0.7);
+  s+=T(M+18,gy+24,'Zugesagtes Monatsvolumen',10,0,'#526F82');const big=eur(mv);s+=T(M+18,gy+58,big,28,1,'#10364E')+T(M+24+pw(ansi(big),28,1),gy+58,'von '+eur(GOAL),12,0,'#526F82');
+  s+=T(PW-M-18,gy+24,`Ziel ${eur(GOAL)} pro Monat`,10,0,'#526F82','r')+T(PW-M-18,gy+52,pct(mv/GOAL)+' erreicht',16,1,'#10364E','r');
+  const bx=M+18,bw=IW-36,by=gy+72,wa=Math.min(1,mvA/GOAL)*bw,we=Math.min(bw-wa,mvE/GOAL*bw);s+=RR(bx,by,bw,10,5,'#DFE6EB')+(wa?R(bx,by,wa,10,'#10364E'):'')+(we>0?R(bx+wa,by,we,10,'#79A9D6'):'');
+  let lx=bx;[['#10364E','Aktive Freunde (in OPTIGEM erfasst)'],['#79A9D6','Formular eingegangen, Erfassung offen'],['#DFE6EB','Verbleibender Bedarf']].forEach(([c,l])=>{s+=RR(lx,by+20,8,8,2,c)+T(lx+12,by+27,l,8,0,'#526F82');lx+=24+pw(ansi(l),8,0)});
+  const gr=[[eur(mvA),'davon aktive Freunde'],[eur(mvE),'davon Erfassung offen'],[eur(Math.max(0,GOAL-mv)),'noch offen pro Monat'],[eur(jv),'Jahresvolumen von '+eur(GOAL*12)]],cw4=bw/4;
+  gr.forEach(([v,l],i)=>{const x=bx+i*cw4;s+=Ln(x,by+40,x+cw4-12,by+40,'#DFE6EB',0.7)+T(x,by+56,v,12.5,1,'#10232F')+T(x,by+68,l,8,0,'#526F82')});
+  // Kennzahlen
+  const ky=gy+gh+16,kw=(IW-20)/3,kh=58,K=[['Aktive Freunde',A.length,'in OPTIGEM erfasst'],['Vereinbarungen eingegangen',E.length,'warten auf Erfassung'],['Formulare ausstehend',O.length,'Interessenten'],
+    ['Monatliche Zusagen',eur(sum(Z,'mz')),Z.filter(c=>c.iv==='m'&&c.betrag).length+' Zusagen'],['Jährliche Zusagen',eur(sum(Z,'jz')),Z.filter(c=>c.iv==='j'&&c.betrag).length+' Zusagen'],['Neu in 30 Tagen',neu.length,'+'+eur(sum(neu,'mv'))+' Monatsvolumen']];
+  K.forEach(([l,v,sb],i)=>{const x=M+(i%3)*(kw+10),y=ky+Math.floor(i/3)*(kh+10);s+=RR(x,y,kw,kh,8,'#FFFFFF','#E3E9ED',0.7)+T(x+12,y+16,fit(l,8.5,0,kw-20),8.5,0,'#526F82')+T(x+12,y+38,String(v),18,1,'#10364E')+T(x+12,y+51,fit(sb,8,0,kw-20),8,0,'#526F82')});
+  // Verlauf
+  const cy=ky+2*kh+10+26;s+=T(M,cy,'Entwicklung der Zusagen',12,1,'#10364E')+T(PW-M,cy,'Kumuliertes Monatsvolumen nach Anfragedatum',8,0,'#526F82','r');
+  const px=M+44,pr=PW-M-6,pt=cy+16,pb=cy+150;
+  const Zs=Z.filter(c=>c.mv&&c.anfrage).sort((a,b)=>a.anfrage.localeCompare(b.anfrage));
+  if(!Zs.length)s+=T(PW/2,(pt+pb)/2,'Noch keine Zusagen mit Anfragedatum',9,0,'#526F82','c');
+  else{const pts=[];let acc=0;Zs.forEach(c=>{acc+=c.mv;if(pts.length&&pts[pts.length-1][0]===c.anfrage)pts[pts.length-1][1]=acc;else pts.push([c.anfrage,acc])});if(pts[pts.length-1][0]<TODAY)pts.push([TODAY,acc]);
+    const t=d=>new Date(d+'T12:00:00').getTime(),t0=t(pts[0][0]),t1=Math.max(t(pts[pts.length-1][0]),t0+864e5),max=Math.max(Math.ceil(Math.max(acc,GOAL*0)/250)*250,250);
+    const xf=d=>px+(t(d)-t0)/(t1-t0)*(pr-px),yf=v=>pb-v/max*(pb-pt);
+    for(let i=0;i<=4;i++){const v=max*i/4;s+=Ln(px,yf(v),pr,yf(v),'#DFE6EB',0.5)+T(px-6,yf(v)+3,Math.round(v).toLocaleString('de-DE')+' €',7.5,0,'#526F82','r')}
+    for(let i=0;i<5;i++){const ts=t0+(t1-t0)*i/4,d=new Date(ts);s+=T(px+(ts-t0)/(t1-t0)*(pr-px),pb+12,pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2),7.5,0,'#526F82',i===0?'l':i===4?'r':'c')}
+    const path=[];pts.forEach(([d,v],i)=>{if(i)path.push([xf(d),yf(pts[i-1][1])]);path.push([xf(d),yf(v)])});
+    s+=`${rgb('#CADBEA')} rg ${xf(pts[0][0]).toFixed(2)} ${Y(pb)} m `+path.map(([x,y])=>`${x.toFixed(2)} ${Y(y)} l`).join(' ')+` ${xf(pts[pts.length-1][0]).toFixed(2)} ${Y(pb)} l h f\n`;
+    s+=`${rgb('#10364E')} RG 1.8 w `+path.map(([x,y],i)=>`${x.toFixed(2)} ${Y(y)} ${i?'l':'m'}`).join(' ')+' S\n';
+    s+=T(pr-2,yf(acc)-6,eur(acc),9,1,'#10232F','r')}
+  // Verteilungen
+  const dy=pb+38,colW=(IW-24)/2;
+  const bars=(x,y,title,rows,tot)=>{let o=T(x,y,title,12,1,'#10364E');rows.forEach(([l,n],i)=>{const yy=y+20+i*17,tx=x+118,tw=colW-118-30;o+=T(x,yy+7,fit(l,9,0,112),9,0,'#10232F')+R(tx,yy,tw,8,'#CADBEA')+(n&&tot?R(tx,yy,tw*n/tot,8,'#10364E'):'')+T(x+colW,yy+7,String(n),9,1,'#10232F','r')});return o};
+  s+=bars(M,dy,'Kontakte nach Status',[['O',O.length],['E',E.length],['A',A.length],...(X.length?[['X',X.length]]:[])].map(([k,n])=>[ST[k],n]),C.length);
+  const zm=Z.filter(c=>c.betrag),za={};zm.forEach(c=>{const k=c.za||'ohne Angabe';za[k]=(za[k]||0)+1});
+  s+=bars(M+colW+24,dy,'Zahlungsintervall und -art',[['Monatlich',zm.filter(c=>c.iv==='m').length],['Jährlich',zm.filter(c=>c.iv==='j').length],...Object.entries(za)].slice(0,7),zm.length);
+  // Fuß
+  s+=Ln(M,PH-58,PW-M,PH-58,'#DFE6EB',0.7)+T(M,PH-44,'Alle Beträge sind Zusagen, keine bestätigten Zahlungseingänge. Monatsvolumen = monatliche Zahlung + jährliche Zahlung / 12.',7.5,0,'#526F82')
+    +T(M,PH-32,`Gesamt ${C.length} Kontakte · enthält keine personenbezogenen Einzeldaten · Quelle: Microsoft Lists „${CFG.l1}“`,7.5,0,'#526F82')+T(PW-M,PH-32,'Für den Vorstand',7.5,1,'#10364E','r');
+  // Datei
+  const objs=[],add=o=>{objs.push(o);return objs.length};
+  const cat=add(''),pg=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const im=img?add(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.length} >>\nstream\n${img.data}\nendstream`):0;
+  const ct=add(`<< /Length ${s.length} >>\nstream\n${s}endstream`),page=add(`<< /Type /Page /Parent ${pg} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${im?` /XObject << /Im1 ${im} 0 R >>`:''} >> /Contents ${ct} 0 R >>`);
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pg} 0 R >>`;objs[pg-1]=`<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`;
+  const info=add(`<< /Title (${pesc(ansi('Freundeskreis Übersicht '+dDE(TODAY)))}) /Producer (Verwaltung Freundeskreis) >>`);
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return new Blob([b],{type:'application/pdf'})}
+$('#dPdf').onclick=e=>{try{deliver(dashPdf(),`Freundeskreis-Uebersicht_${TODAY}.pdf`)}catch(x){flash(e.currentTarget,'Fehler: '+x.message)}};
 
 /* ---------- Notizen ---------- */
 let ntF='offen',MON=TODAY.slice(0,7);
