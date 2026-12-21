@@ -106,6 +106,17 @@ nav.side{padding-top:max(20px,env(safe-area-inset-top))}
 .tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--skyl);margin-left:6px}.tl li{position:relative;padding:0 0 14px 16px}.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--pri2)}
 .tl .m{font-size:13px;color:var(--mut)}.tl .k{font-weight:500}
 a.lnk{color:var(--pri2)}
+.sortb{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center;color:inherit;padding:4px 0;min-height:30px}
+.sortb:hover{color:var(--ink)}.sortb:focus-visible{outline:2px solid var(--gold)}th[aria-sort] .sortb{color:var(--ink);font-weight:700}
+.sortb i{font-style:normal;font-size:11px;opacity:.4}th[aria-sort] .sortb i{opacity:1}
+.exp{display:flex;gap:8px;flex-wrap:wrap}
+.foto{margin:-4px 0 18px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.foto.e{border:0;padding:0;background:none}
+.foto img{display:block;max-width:100%;max-height:260px;border-radius:6px}
+.fadd{display:inline-flex;align-items:center;font-size:14px;min-height:40px;padding:6px 14px;position:relative}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.frow{display:flex;gap:8px;flex-wrap:wrap}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;margin-bottom:8px;align-items:center}.rrow .btn{padding:6px 12px}
+.letter figure{margin:16px 0 12px}.letter figure img{display:block;width:100%;height:auto;border-radius:4px}.letter figcaption{font-size:13px;color:#526F82;margin-top:6px}
 @media(max-width:900px){nav.side .who{display:none}}
 </style>
 </head>
@@ -179,13 +190,15 @@ a.lnk{color:var(--pri2)}
 
 <!-- KONTAKTE -->
 <section id="v-kontakte" class="view hide">
-  <div class="head"><div><h1>Freunde &amp; Kontakte</h1><p class="sub" id="kSub"></p></div><button class="btn" id="csv">Liste kopieren (CSV)</button></div>
+  <div class="head"><div><h1>Freunde &amp; Kontakte</h1><p class="sub" id="kSub"></p></div><div class="exp"><button class="btn" id="xXlsx">Als Excel exportieren</button><button class="btn" id="xPdf">Als PDF exportieren</button><button class="btn" id="csv">CSV kopieren</button></div></div>
   <div class="tools">
     <div style="flex:1 1 240px"><input id="q" type="search" placeholder="Name, Ort oder E-Mail suchen" aria-label="Suche"></div>
+    <div style="flex:0 1 300px"><select id="sortSel" aria-label="Sortieren nach"></select></div>
     <div id="fchips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
   </div>
+  <p class="note" id="xInfo" style="margin:-4px 2px 12px"></p>
   <div class="card" style="padding:6px 10px">
-    <table class="stack"><thead><tr><th>Name</th><th>Ort</th><th>Status</th><th class="n">Beitrag</th><th class="n">Monatsvolumen</th><th>Freundesbrief</th><th>Letzter Kontakt</th><th>Wiedervorlage</th></tr></thead><tbody id="tb"></tbody></table>
+    <table class="stack"><thead id="th"></thead><tbody id="tb"></tbody></table>
     <p class="note hide" id="empty" style="padding:20px">Keine Kontakte passen zu dieser Suche.</p>
   </div>
 </section>
@@ -229,7 +242,7 @@ a.lnk{color:var(--pri2)}
   </div>
   <div class="card st hide" id="st2">
     <h2>2 · Inhalt schreiben</h2>
-    <p class="sub" style="margin-bottom:14px">Leere Rubriken werden nicht gedruckt. Der Entwurf bleibt in diesem Browser gespeichert.</p>
+    <p class="sub" style="margin-bottom:14px">Leere Rubriken werden nicht gedruckt. Fotos am Anfang und nach jeder Rubrik möglich. Der Entwurf bleibt in diesem Browser gespeichert.</p>
     <div class="banner" id="fromN"></div>
     <div class="card" style="background:var(--bg);margin-bottom:16px;padding:16px">
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
@@ -250,6 +263,12 @@ a.lnk{color:var(--pri2)}
       <div class="fld"><label for="nBetreff">Betreff</label><input id="nBetreff"></div>
     </div>
     <div class="fld"><label for="nAnrede">Persönliche Anrede ({Vorname} wird ersetzt)</label><input id="nAnrede"></div>
+    <details class="card" style="background:var(--bg);margin-bottom:16px;padding:14px 16px"><summary style="cursor:pointer;font-weight:500;min-height:32px">Rubriken anpassen (umbenennen, ergänzen, sortieren)</summary>
+      <p class="note" style="margin:8px 0 12px">Die persönliche Anrede bleibt fest. Namen ändern und mit Enter bestätigen. Gilt auch für die Notizen und den Copilot-Auftrag.</p>
+      <div id="rubEd"></div>
+      <div class="frow" style="margin-top:6px"><button class="btn" type="button" id="rubAdd">+ Rubrik hinzufügen</button><button class="btn" type="button" id="rubReset">Standard wiederherstellen</button></div>
+      <p class="note" style="margin:12px 0 0">Hinweis: Ist die Spalte „Rubrik“ in der Liste „Freundesbrief-Notizen“ eine Auswahlspalte, neue Rubriknamen dort einmal als Auswahl ergänzen. Sonst speichert die App die Notiz ohne Rubrik.</p>
+    </details>
     <div id="rubs"></div>
     <div class="fld"><label for="nGruss">Gruß</label><textarea id="nGruss" style="min-height:70px"></textarea></div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><button class="btn" data-go="1">Zurück</button><span><button class="btn" id="reset">Entwurf leeren</button> <button class="btn p" data-go="3">Weiter zur Vorschau</button></span></div>
@@ -389,7 +408,9 @@ const dateOut=iso=>iso?iso+'T12:00:00Z':null;
 const sum=(a,k)=>a.reduce((s,c)=>s+(c[k]||0),0);
 const ST={A:'Aktiver Freund',E:'Formular eingegangen',O:'Formular ausstehend',X:'Sonstiger Status'};
 const NL={j:'Ja',n:'Keine Einwilligung',a:'Abgemeldet'};
-const RUB=[['vorweg','Ein Wort vorweg'],['dienst','Aus meinem Dienst'],['schule','Aus unserer Schule'],['beten','Mitbeten'],['tragen','Gemeinsam tragen'],['ausblick','Ausblick']];
+const RUBDEF=[['vorweg','Ein Wort vorweg'],['dienst','Aus meinem Dienst'],['schule','Aus unserer Schule'],['beten','Mitbeten'],['tragen','Gemeinsam tragen'],['ausblick','Ausblick']];
+let RUB=(()=>{const r=ls.get('fk-rubriken',null);return Array.isArray(r)&&r.length&&r.every(x=>x&&x[0]&&x[1])?r:RUBDEF.map(x=>[...x])})();
+const saveRUB=()=>ls.set('fk-rubriken',RUB);
 const LOGO=document.querySelector('.logo img').src;
 let CFG=ls.get('fk-cfg',null),GOAL=ls.get('fk-ziel',6500);
 function err(msg){$('#gErr').innerHTML=msg?`<div class="err">${esc(msg)}</div>`:''}
@@ -463,7 +484,7 @@ async function loadAll(){
   if(L.v){$('#loadT').textContent='Lese Kontaktverlauf …';const lk=col('v','Kontakt');VL=(await all(`/sites/${SITE.id}/lists/${L.v.id}/items?$expand=fields&$top=500`)).map(it=>({id:it.id,
     c:lk?String(it.fields[lk+'LookupId']??''):'',t:fv(it,'v','Notiz','Titel','Title')||'',d:toIso(fv(it,'v','Datum'))||toIso(it.createdDateTime),a:fv(it,'v','Art')||'',by:it.createdBy?.user?.displayName||''}))}
 }
-function rubKey(v){const n=norm(v);const r=RUB.find(([k,l])=>norm(l)===n||n.includes(norm(l).slice(0,8)));return r?r[0]:'dienst'}
+function rubKey(v){const n=norm(v);const def=k=>(RUBDEF.find(x=>x[0]===k)||[])[1];const r=RUB.find(([k,l,a])=>norm(l)===n||(a||[]).some(x=>norm(x)===n)||norm(def(k))===n)||RUB.find(([k,l])=>n&&n.includes(norm(l).slice(0,8)));return r?r[0]:(RUB.find(x=>x[0]==='dienst')||RUB[0])[0]}
 const lastOf=c=>VL.filter(v=>v.c===String(c.id)).reduce((m,v)=>v.d>m?v.d:m,c.last||c.anfrage||'');
 
 /* ---------- Übersicht ---------- */
@@ -510,15 +531,32 @@ const figRO=new ResizeObserver(draw);figRO.observe(fig);
 /* ---------- Kontakte ---------- */
 let filt='alle';
 const hh=c=>c.mail&&C.some(o=>o!==c&&o.mail.toLowerCase()===c.mail.toLowerCase());
+const SORTS={name:['Name',c=>c.name,'t',1],ort:['Ort',c=>c.ort,'t',1],st:['Status',c=>({A:0,E:1,O:2,X:3})[c.st],'n',1],betrag:['Beitrag',c=>c.betrag||null,'n',-1],mv:['Monatsvolumen',c=>c.mv||null,'n',-1],nl:['Freundesbrief',c=>NL[c.nl],'t',1],last:['Letzter Kontakt',c=>lastOf(c)||null,'d',-1],wv:['Wiedervorlage',c=>c.wv||null,'d',1]};
+const SDIR={t:['A–Z','Z–A'],n:['kleinster zuerst','größter zuerst'],d:['ältestes Datum zuerst','neuestes Datum zuerst']};
+let SORT=ls.get('fk-sort',{k:'name',d:1});if(!SORTS[SORT.k])SORT={k:'name',d:1};
+const FL={alle:'Alle',A:ST.A,E:ST.E,O:ST.O,nl:'Mit Einwilligung'};
+function cmpC(a,b){const [,f,t]=SORTS[SORT.k],x=f(a),y=f(b),ex=x==null||x==='',ey=y==null||y==='';
+  if(ex||ey){if(!(ex&&ey))return ex?1:-1}else{const r=t==='n'?x-y:String(x).localeCompare(String(y),'de');if(r)return r*SORT.d}
+  return a.name.localeCompare(b.name,'de')}
+function curList(){const q=$('#q').value.trim().toLowerCase();
+  return C.filter(c=>(filt==='alle'||c.st===filt||(filt==='nl'&&c.nl==='j'))&&(!q||(c.name+' '+c.ort+' '+c.mail).toLowerCase().includes(q))).sort(cmpC)}
+const sortLabel=()=>{const s=SORTS[SORT.k];return s[0]+', '+SDIR[s[2]][SORT.d>0?0:1]};
+const betragTxt=c=>c.betrag?eur(c.betrag)+(c.iv==='j'?' / Jahr':' / Monat'):'–';
+const stTxt=c=>c.st==='X'?c.stRaw||ST.X:ST[c.st];
 function contacts(){
-  const q=$('#q').value.trim().toLowerCase();
-  const list=C.filter(c=>(filt==='alle'||c.st===filt||(filt==='nl'&&c.nl==='j'))&&(!q||(c.name+' '+c.ort+' '+c.mail).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  $('#kSub').textContent=`${C.length} Kontakte · ${C.filter(c=>c.st==='A').length} aktive Freunde`;
-  $('#fchips').innerHTML=[['alle','Alle'],['A',ST.A],['E',ST.E],['O',ST.O],['nl','Mit Einwilligung']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('');
-  $('#tb').innerHTML=list.map(c=>{const vc=VL.filter(v=>v.c===String(c.id)).length;return `<tr data-id="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b>${hh(c)?' <span class="note">· Haushalt</span>':''}</td><td>${esc(c.ort)}</td><td><span class="pill s-${c.st}">${esc(c.st==='X'?c.stRaw||ST.X:ST[c.st])}</span></td>
-    <td class="n">${c.betrag?esc(eur(c.betrag))+(c.iv==='j'?' / Jahr':' / Monat'):'–'}</td><td class="n">${c.mv?esc(eur(c.mv)):'–'}</td><td class="nl-${c.nl}">${NL[c.nl]}</td><td>${dDE(lastOf(c))}${vc?' <span class="note">· '+vc+'</span>':''}</td><td>${c.wv?(c.wv<TODAY?'<b style="color:var(--warn)">'+dDE(c.wv)+'</b>':dDE(c.wv)):''}</td></tr>`}).join('');
+  const list=curList();
+  $('#kSub').textContent=`${C.length} Kontakte · ${C.filter(c=>c.st==='A').length} aktive Freunde`+(list.length!==C.length?` · ${list.length} angezeigt`:'');
+  $('#fchips').innerHTML=Object.entries(FL).map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('');
+  $('#sortSel').innerHTML=Object.entries(SORTS).flatMap(([k,[l,,t]])=>[1,-1].map(d=>`<option value="${k}:${d}" ${SORT.k===k&&SORT.d===d?'selected':''}>${l}: ${SDIR[t][d>0?0:1]}</option>`)).join('');
+  $('#th').innerHTML='<tr>'+Object.entries(SORTS).map(([k,[l,,t]])=>{const on=SORT.k===k;return `<th class="${t==='n'&&k!=='st'?'n':''}" ${on?`aria-sort="${SORT.d>0?'ascending':'descending'}"`:''}><button class="sortb" type="button" data-sort="${k}" title="Nach ${l} sortieren">${l}<i aria-hidden="true">${on?(SORT.d>0?'▲':'▼'):'↕'}</i></button></th>`}).join('')+'</tr>';
+  $('#tb').innerHTML=list.map(c=>{const vc=VL.filter(v=>v.c===String(c.id)).length;return `<tr data-id="${esc(c.id)}" tabindex="0"><td data-l="Name"><b>${esc(c.name)}</b>${hh(c)?' <span class="note">· Haushalt</span>':''}</td><td data-l="Ort">${esc(c.ort)}</td><td data-l="Status"><span class="pill s-${c.st}">${esc(stTxt(c))}</span></td>
+    <td class="n" data-l="Beitrag">${esc(betragTxt(c))}</td><td class="n" data-l="Monatsvolumen">${c.mv?esc(eur(c.mv)):'–'}</td><td class="nl-${c.nl}" data-l="Freundesbrief">${NL[c.nl]}</td><td data-l="Letzter Kontakt">${dDE(lastOf(c))}${vc?' <span class="note">· '+vc+'</span>':''}</td><td data-l="Wiedervorlage">${c.wv?(c.wv<TODAY?'<b style="color:var(--warn)">'+dDE(c.wv)+'</b>':dDE(c.wv)):''}</td></tr>`}).join('');
   $('#empty').classList.toggle('hide',list.length>0);
+  $('#xInfo').textContent=`Export enthält die ${list.length} angezeigten Kontakte (Filter „${FL[filt]}“${$('#q').value.trim()?', Suche':''}, sortiert nach ${sortLabel()}). Enthält personenbezogene Daten: nur an Berechtigte weitergeben.`;
 }
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sort]');if(!s)return;const k=s.dataset.sort;
+  SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:SORTS[k][3]};ls.set('fk-sort',SORT);contacts()});
+$('#sortSel').addEventListener('change',e=>{const [k,d]=e.target.value.split(':');SORT={k,d:+d};ls.set('fk-sort',SORT);contacts()});
 const VA=['Telefonat','Persönliches Gespräch','E-Mail','Begegnung','Dank verschickt','Bemerkung'];
 function openC(id){
   const c=C.find(x=>String(x.id)===String(id));if(!c)return;
@@ -564,8 +602,85 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;contacts()}});
 $('#tb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)openC(e.target.dataset.id)});
 $('#q').addEventListener('input',contacts);
-$('#csv').onclick=async e=>{const h='Name;Ort;Status;Spendenbetrag;Intervall;Monatsvolumen;Freundesbrief\n'+C.map(c=>[c.name,c.ort,c.stRaw,String(c.betrag).replace('.',','),c.iv==='j'?'jährlich':c.iv==='m'?'monatlich':'',c.mv.toFixed(2).replace('.',','),NL[c.nl]].map(v=>String(v).replace(/;/g,',')).join(';')).join('\n');
-  try{await navigator.clipboard.writeText(h);e.target.textContent='Kopiert'}catch{e.target.textContent='Kopieren nicht möglich'}setTimeout(()=>e.target.textContent='Liste kopieren (CSV)',2000)};
+/* ---------- Export: Excel, PDF, CSV ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for(const [name,txt] of files){const nb=enc.encode(name),data=enc.encode(txt),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length}
+  const cl=cen.reduce((s,p)=>s+p.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xEsc=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const xSer=iso=>(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))-Date.UTC(1899,11,30))/864e5;
+const xCol=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+function xlsx(list){
+  const cols=[['Vorname',c=>c.vn,'s',14],['Nachname',c=>c.nn,'s',16],['Status',stTxt,'s',20],['Spendenbetrag',c=>c.betrag||null,'e',13],['Intervall',c=>c.iv==='j'?'jährlich':c.iv==='m'?'monatlich':'','s',11],['Zahlungsart',c=>c.za,'s',14],
+    ['Monatsvolumen',c=>c.mv||null,'e',14],['Jahresvolumen',c=>c.jv||null,'e',14],['Unterstützungsbeginn',c=>c.beginn,'d',13],['Anfragedatum',c=>c.anfrage,'d',13],['Letzter Kontakt',c=>lastOf(c),'d',13],['Wiedervorlage',c=>c.wv,'d',13],
+    ['Freundesbrief',c=>NL[c.nl],'s',16],['E-Mail',c=>c.mail,'s',28],['Telefon',c=>c.tel,'s',16],['Straße',c=>c.str,'s',22],['PLZ',c=>c.plz,'s',7],['Ort',c=>c.ort,'s',16],['Optigem-ID',c=>c.og,'s',11],['Bemerkungen',c=>String(c.bem||'').replace(/\s+/g,' '),'s',40]];
+  const cell=(r,i,v,t,st)=>{const ref=xCol(i)+r;if(v==null||v==='')return '';
+    if(t==='e'||t==='n')return `<c r="${ref}" s="${st??2}"><v>${+v}</v></c>`;if(t==='d')return `<c r="${ref}" s="3"><v>${xSer(v)}</v></c>`;
+    if(t==='f')return `<c r="${ref}" s="${st}"><f>${v}</f></c>`;return `<c r="${ref}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`};
+  const rows=[`<row r="1">${cols.map((c,i)=>cell(1,i,c[0],'s',1)).join('')}</row>`];
+  list.forEach((c,j)=>rows.push(`<row r="${j+2}">${cols.map((d,i)=>cell(j+2,i,d[1](c),d[2])).join('')}</row>`));
+  const n=list.length+1,tr=n+1;
+  rows.push(`<row r="${tr}">${cell(tr,0,'Summe','s',4)}${cell(tr,1,list.length+' Kontakte','s',4)}${[6,7].map(i=>cell(tr,i,`SUM(${xCol(i)}2:${xCol(i)}${n})`,'f',5)).join('')}</row>`);
+  const last=xCol(cols.length-1);
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${last}${tr}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[3]}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A1:${last}${n}"/></worksheet>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF10364E"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF10364E"/></top><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="2" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return zip([
+    ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Kontakte" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Kontakte!$A$1:$${last}$${n}</definedName></definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]])}
+
+/* PDF (A4 quer, Helvetica, ohne Bibliothek) */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,611,278,556,500,1000,556,556,333,1000,667,333,1000,611,611,611,611,278,278,500,500,350,556,1000,333,1000,556,333,944,611,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const W1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const ansi=s=>Array.from(String(s??'').replace(/\s+/g,' '),ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127||c>=160&&c<256)return String.fromCharCode(c);return W1252[c]?String.fromCharCode(W1252[c]):'?'}).join('');
+const pw=(s,sz,b)=>{const t=b?HB:HW;let w=0;for(const ch of s){const c=ch.charCodeAt(0);w+=t[c-32]||556}return w*sz/1000};
+const fit=(s,sz,b,max)=>{s=ansi(s);if(pw(s,sz,b)<=max)return s;while(s&&pw(s+'\x85',sz,b)>max)s=s.slice(0,-1);return s+'\x85'};
+const pesc=s=>s.replace(/[\\()]/g,m=>'\\'+m);
+function pdf(list){
+  const PW=842,PH=595,M=36,RH=17,cols=[['Name',150,c=>c.name],['Ort',92,c=>c.ort],['Status',108,stTxt],['Beitrag',88,betragTxt,1],['Monatsvolumen',84,c=>c.mv?eur(c.mv):'–',1],['Freundesbrief',94,c=>NL[c.nl]],['Letzter Kontakt',77,c=>dDE(lastOf(c))],['Wiedervorlage',77,c=>dDE(c.wv)]];
+  const rgb=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');
+  const txt=(x,y,s,sz,b,col)=>`BT /${b?'F2':'F1'} ${sz} Tf ${rgb(col||'#1d2b33')} rg ${x.toFixed(2)} ${y.toFixed(2)} Td (${pesc(s)}) Tj ET\n`;
+  const top=PH-M-52-28,bottom=M+26,per=Math.max(1,Math.floor((top-bottom)/RH)-1);
+  const pages=[];for(let i=0;i<Math.max(1,list.length);i+=per)pages.push(list.slice(i,i+per));
+  const tot=sum(list,'mv'),sub=ansi(`Stand ${dDE(TODAY)} · ${list.length} Kontakte · Filter: ${FL[filt]}${$('#q').value.trim()?' + Suche':''} · sortiert nach ${sortLabel()}`);
+  const streams=pages.map((rows,pi)=>{let s=`${rgb('#10364E')} rg ${M} ${PH-M-52} ${PW-2*M} 52 re f\n${rgb('#F2BA00')} rg ${M} ${PH-M-55} ${PW-2*M} 3 re f\n`;
+    s+=txt(M+16,PH-M-25,ansi('Freunde & Kontakte'),17,1,'#FFFFFF')+txt(M+16,PH-M-42,fit(sub,9,0,PW-2*M-32),9,0,'#CADBEA');
+    let x=M,y=top;cols.forEach(([h,w,,r])=>{const t=ansi(h);s+=txt(r?x+w-6-pw(t,8.5,1):x+4,y,t,8.5,1,'#526F82');x+=w});
+    s+=`${rgb('#10364E')} RG 0.8 w ${M} ${y-6} m ${PW-M} ${y-6} l S\n`;y-=RH;
+    rows.forEach(c=>{x=M;cols.forEach(([,w,f,r],i)=>{const t=fit(f(c),9,i===0,w-10);s+=txt(r?x+w-6-pw(t,9,i===0):x+4,y,t,9,i===0);x+=w});
+      s+=`${rgb('#DFE6EB')} RG 0.5 w ${M} ${y-6} m ${PW-M} ${y-6} l S\n`;y-=RH});
+    if(pi===pages.length-1){const t=ansi(`Summe Monatsvolumen (Zusagen): ${eur(tot)} · Jahresvolumen: ${eur(sum(list,'jv'))}`);s+=txt(M+4,y-4,t,9.5,1,'#10364E')}
+    s+=txt(M,M+4,ansi('Verwaltung Freundeskreis · Vertraulich: enthält personenbezogene Daten · Beträge sind Zusagen, keine Zahlungseingänge'),7.5,0,'#526F82');
+    const pg=ansi(`Seite ${pi+1} von ${pages.length}`);s+=txt(PW-M-pw(pg,7.5,0),M+4,pg,7.5,0,'#526F82');return s});
+  const objs=[];const add=o=>{objs.push(o);return objs.length};
+  const cat=add(''),pagesId=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=streams.map(st=>{const c=add(`<< /Length ${st.length} >>\nstream\n${st}endstream`);return add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`)});
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pagesId} 0 R >>`;objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  const info=add(`<< /Title (${pesc(ansi('Freunde & Kontakte '+dDE(TODAY)))}) /Producer (Verwaltung Freundeskreis) >>`);
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return new Blob([b],{type:'application/pdf'})}
+
+async function deliver(blob,name){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+const fname=ext=>`Freundeskreis-Kontakte_${TODAY}.${ext}`;
+const flash=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,2200)};
+$('#xXlsx').onclick=e=>{try{deliver(xlsx(curList()),fname('xlsx'))}catch(x){flash(e.currentTarget,'Fehler: '+x.message)}};
+$('#xPdf').onclick=e=>{try{deliver(pdf(curList()),fname('pdf'))}catch(x){flash(e.currentTarget,'Fehler: '+x.message)}};
+$('#csv').onclick=async e=>{const b=e.currentTarget,h='Name;Ort;Status;Spendenbetrag;Intervall;Monatsvolumen;Freundesbrief;Letzter Kontakt;Wiedervorlage\n'+curList().map(c=>[c.name,c.ort,c.stRaw,String(c.betrag).replace('.',','),c.iv==='j'?'jährlich':c.iv==='m'?'monatlich':'',c.mv.toFixed(2).replace('.',','),NL[c.nl],dDE(lastOf(c)),dDE(c.wv)].map(v=>String(v).replace(/[;\n]/g,',')).join(';')).join('\n');
+  try{await navigator.clipboard.writeText(h);flash(b,'Kopiert')}catch{flash(b,'Kopieren nicht möglich')}};
 
 /* ---------- Notizen ---------- */
 let ntF='offen',MON=TODAY.slice(0,7);
@@ -573,21 +688,23 @@ const monName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('de-DE',{month:'l
 const shiftM=(m,n)=>{const d=new Date(m+'-15T12:00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const openN=()=>NT.filter(n=>!n.u&&!n.v&&n.d.startsWith(MON));
 function notes(){
-  $('#nfR').innerHTML||($('#nfR').innerHTML=RUB.map(([k,l])=>`<option value="${k}">${l}</option>`).join(''));
+  if(!$('#nfR').innerHTML){const o=$('#nfR').dataset.v;$('#nfR').innerHTML=RUB.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');if(o&&RUB.some(r=>r[0]===o))$('#nfR').value=o}
   if(!$('#nfD').value)$('#nfD').value=TODAY;
   $('#ntM').textContent=monName(MON);
   if(!L.n){$('#ntL').innerHTML=`<li class="note">Die Liste „${esc(CFG.l2)}“ wurde nicht gefunden.</li>`;$('#nfB').disabled=true;return}
   $('#ntF').innerHTML=[['offen','Offen'],['verwendet','Verwendet'],['alle','Alle']].map(([k,l])=>`<button class="chip" data-nf="${k}" aria-pressed="${ntF===k}">${l}</button>`).join('');
   const Lx=NT.filter(n=>n.d.startsWith(MON)&&(ntF==='alle'||(ntF==='offen'?!n.u:!!n.u))).sort((a,b)=>b.d.localeCompare(a.d));
-  $('#ntL').innerHTML=Lx.map(n=>`<li style="display:grid;gap:4px"><span style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill s-O">${esc((RUB.find(r=>r[0]===n.r)||['',''])[1])}</span><span class="note">${dDE(n.d)}</span>${n.v?'<span class="pill s-E">vertraulich</span>':''}${n.u?`<span class="note">verwendet in ${esc(n.u)}</span>`:''}<button class="btn" data-del="${esc(n.id)}" style="margin-left:auto;min-height:36px;padding:4px 10px;font-size:13px">Löschen</button></span><span>${esc(n.t)}</span>${n.det?`<span class="note" style="white-space:pre-line">${esc(n.det)}</span>`:''}</li>`).join('')||'<li class="note">Keine Notizen in dieser Auswahl.</li>';
+  $('#ntL').innerHTML=Lx.map(n=>`<li style="display:grid;gap:4px"><span style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill s-O">${esc((RUB.find(r=>r[0]===n.r)||['','ohne Rubrik'])[1])}</span><span class="note">${dDE(n.d)}</span>${n.v?'<span class="pill s-E">vertraulich</span>':''}${n.u?`<span class="note">verwendet in ${esc(n.u)}</span>`:''}<button class="btn" data-del="${esc(n.id)}" style="margin-left:auto;min-height:36px;padding:4px 10px;font-size:13px">Löschen</button></span><span>${esc(n.t)}</span>${n.det?`<span class="note" style="white-space:pre-line">${esc(n.det)}</span>`:''}</li>`).join('')||'<li class="note">Keine Notizen in dieser Auswahl.</li>';
   $('#ntGo').textContent=`Freundesbrief aus ${openN().length} Notizen erstellen`;
 }
 $('#mPrev').onclick=()=>{MON=shiftM(MON,-1);notes();fromNUI()};$('#mNext').onclick=()=>{MON=shiftM(MON,1);notes();fromNUI()};
+$('#nfR').addEventListener('change',e=>e.target.dataset.v=e.target.value);
 $('#nf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#nfT').value.trim();if(!t||!L.n)return;$('#nfB').disabled=true;
   try{const d=$('#nfD').value||TODAY,r=$('#nfR').value,v=$('#nfV').checked;
     const f={[col('n','Stichpunkt','Titel','Title')||'Title']:t};const cd=col('n','Datum'),cr=col('n','Rubrik'),cv=col('n','Vertraulich');
-    if(cd)f[cd]=dateOut(d);if(cr)f[cr]=RUB.find(x=>x[0]===r)[1];if(cv)f[cv]=v;
-    const it=await gx(`/sites/${SITE.id}/lists/${L.n.id}/items`,{method:'POST',body:JSON.stringify({fields:f})});
+    if(cd)f[cd]=dateOut(d);if(cr)f[cr]=(RUB.find(x=>x[0]===r)||RUB[0])[1];if(cv)f[cv]=v;
+    let it;try{it=await gx(`/sites/${SITE.id}/lists/${L.n.id}/items`,{method:'POST',body:JSON.stringify({fields:f})})}
+    catch(x){if(!cr)throw x;const rn=f[cr];delete f[cr];it=await gx(`/sites/${SITE.id}/lists/${L.n.id}/items`,{method:'POST',body:JSON.stringify({fields:f})});err(`Notiz gespeichert, aber ohne Rubrik: „${rn}“ ist in der Spalte „Rubrik“ noch keine Auswahl. Bitte dort ergänzen.`)}
     NT.push({id:it.id,t,det:'',d,r,v,u:''});$('#nfT').value='';$('#nfV').checked=false;MON=d.slice(0,7);ntF='offen';notes();fromNUI();
   }catch(x){err('Notiz nicht gespeichert: '+x.message)}finally{$('#nfB').disabled=false}});
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-nf]');if(f){ntF=f.dataset.nf;notes()}
@@ -635,16 +752,19 @@ function recUI(){
 }
 function editor(){
   $('#nNr').value=N.nr;$('#nBetreff').value=N.betreff;$('#nAnrede').value=N.anrede;$('#nGruss').value=N.gruss;
-  $('#rubs').innerHTML=RUB.map(([k,l])=>`<div class="fld"><label for="r-${k}">${l}</label><textarea id="r-${k}" data-k="${k}">${esc(N[k])}</textarea></div>`).join('')+'<p class="note" style="margin-top:-6px">{Stand} setzt den aktuellen Stand zum Finanzierungsziel ein.</p>';
+  $('#rubs').innerHTML=slotHTML('top','am Anfang einfügen')+RUB.map(([k,l])=>`<div class="fld"><label for="r-${k}">${esc(l)}</label><textarea id="r-${k}" data-k="${k}">${esc(N[k])}</textarea></div>`+slotHTML('nach-'+k,`nach „${esc(l)}“ einfügen`)).join('')+'<p class="note" style="margin-top:-6px">{Stand} setzt den aktuellen Stand zum Finanzierungsziel ein. Fotos werden automatisch verkleinert und nur in diesem Browser gespeichert.</p>';
+  rubEd();
 }
 document.addEventListener('input',e=>{const t=e.target,m={nNr:'nr',nBetreff:'betreff',nAnrede:'anrede',nGruss:'gruss'};if(t.dataset.k)N[t.dataset.k]=t.value;else if(m[t.id])N[m[t.id]]=t.value;else return;save()});
 document.addEventListener('change',e=>{const k=e.target.dataset.rs;if(k){rStat[k]=e.target.checked;recUI()}if(e.target.id==='pv')preview();if(e.target.id==='ok1'||e.target.id==='ok2')$('#send').disabled=!($('#ok1').checked&&$('#ok2').checked)||!recips().length});
-$('#reset').onclick=()=>{N={...DEF};save();editor()};
+$('#reset').onclick=()=>{if(!confirm('Den ganzen Entwurf mit Texten und Fotos leeren?'))return;N={...DEF};IMG={};idb.clear().catch(()=>{});save();editor()};
 const stand=()=>{const Z=C.filter(c=>c.st==='A'||c.st==='E'),mv=sum(Z,'mv');return `Aktuell tragen ${Z.filter(c=>c.betrag).length} Zusagen rund ${eur(Math.round(mv),0)} im Monat, das sind ${Math.round(mv/GOAL*100)} % unseres Ziels.`};
 const sub=(s,g)=>String(s).replaceAll('{Vorname}',names(g)).replaceAll('{Stand}',stand());
+const figL=s=>IMG[s]?`<figure><img src="${IMG[s]}" alt="${esc(fotoCap(s))}">${fotoCap(s)?`<figcaption>${esc(fotoCap(s))}</figcaption>`:''}</figure>`:'';
+const figM=s=>IMG[s]?`<div style="margin:18px 0 12px"><img src="cid:foto-${s}" width="564" alt="${esc(fotoCap(s))}" style="display:block;width:100%;max-width:564px;height:auto;border-radius:4px">${fotoCap(s)?`<div style="font-size:13px;color:#526F82;margin-top:6px">${esc(fotoCap(s))}</div>`:''}</div>`:'';
 function letterHTML(g){
   return `<div class="lh"><img alt="Paul-Gerhardt-Schule Kaiserslautern" src="${LOGO}"></div><div class="lt"><h2>Gemeinsam unterwegs</h2><p>${esc(N.nr)}</p></div>
-  <div class="lb"><p style="margin-top:18px">${esc(sub(N.anrede,g))}</p>${RUB.filter(([k])=>N[k].trim()).map(([k,l])=>`<h4>${l}</h4><p>${esc(sub(N[k],g))}</p>`).join('')}<p style="margin-top:20px">${esc(sub(N.gruss,g))}</p></div>
+  <div class="lb">${figL('top')}<p style="margin-top:18px">${esc(sub(N.anrede,g))}</p>${RUB.map(([k,l])=>((N[k]||'').trim()?`<h4>${esc(l)}</h4><p>${esc(sub(N[k],g))}</p>`:'')+figL('nach-'+k)).join('')}<p style="margin-top:20px">${esc(sub(N.gruss,g))}</p></div>
   <div class="lf">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</div>`;
 }
 const br=s=>esc(s).replace(/\n/g,'<br>');
@@ -654,13 +774,13 @@ function mailHTML(g){
 <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:6px">
 <tr><td align="center" style="padding:18px 28px;border-bottom:4px solid #F2BA00"><img src="cid:pgslogo" width="180" alt="Paul-Gerhardt-Schule Kaiserslautern" style="display:block;width:180px;height:auto"></td></tr>
 <tr><td style="background:#10364E;padding:22px 28px;${F}"><div style="font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:600;color:#ffffff">Gemeinsam unterwegs</div><div style="color:#CADBEA;font-size:14px;margin-top:4px">${esc(N.nr)}</div></td></tr>
-<tr><td style="padding:8px 28px 18px;${F}font-size:16px;line-height:1.6;color:#1d2b33"><p style="margin:18px 0 10px">${br(sub(N.anrede,g))}</p>
-${RUB.filter(([k])=>N[k].trim()).map(([k,l])=>`<div style="font-family:'Roboto Slab',Georgia,serif;font-size:17px;font-weight:600;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA">${l}</div><p style="margin:0 0 10px">${br(sub(N[k],g))}</p>`).join('')}
+<tr><td style="padding:8px 28px 18px;${F}font-size:16px;line-height:1.6;color:#1d2b33">${figM('top')}<p style="margin:18px 0 10px">${br(sub(N.anrede,g))}</p>
+${RUB.map(([k,l])=>((N[k]||'').trim()?`<div style="font-family:'Roboto Slab',Georgia,serif;font-size:17px;font-weight:600;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA">${esc(l)}</div><p style="margin:0 0 10px">${br(sub(N[k],g))}</p>`:'')+figM('nach-'+k)).join('')}
 <p style="margin:20px 0 0">${br(sub(N.gruss,g))}</p></td></tr>
 <tr><td style="background:#f2f5f7;padding:16px 28px;${F}font-size:12.5px;line-height:1.5;color:#526F82">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</td></tr>
 </table></td></tr></table></body></html>`;
 }
-const countW=()=>RUB.reduce((s,[k])=>s+(N[k].trim()?N[k].trim().split(/\s+/).length:0),0);
+const countW=()=>RUB.reduce((s,[k])=>s+((N[k]||'').trim()?N[k].trim().split(/\s+/).length:0),0);
 function preview(){
   const gs=hhGroups(recips()),pv=$('#pv'),cur=pv.value;
   pv.innerHTML=gs.map((g,i)=>`<option value="${i}">Vorschau für ${esc(names(g)+' '+g[0].nn)}</option>`).join('')||'<option value="0">Vorschau</option>';
@@ -672,10 +792,11 @@ function preview(){
 $('#pD').onclick=()=>{pvMode='d';$('#pD').setAttribute('aria-pressed',true);$('#pM').setAttribute('aria-pressed',false);preview()};
 $('#pM').onclick=()=>{pvMode='m';$('#pM').setAttribute('aria-pressed',true);$('#pD').setAttribute('aria-pressed',false);preview()};
 function sendUI(){const r=recips(),g=hhGroups(r);
-  $('#sum').innerHTML=[['Ausgabe',N.nr],['Betreff',N.betreff],['Empfänger',`${r.length} Personen in ${g.length} Mails`],['Absender',acct?.username||'']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#sum').innerHTML=[['Ausgabe',N.nr],['Betreff',N.betreff],['Empfänger',`${r.length} Personen in ${g.length} Mails`],['Absender',acct?.username||''],['Fotos',fotoSlots().length?`${fotoSlots().length} (${(fotoBytes()*.75/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})} MB je Mail)${fotoBytes()>3.4e6?' · zu groß, bitte Fotos reduzieren (max. ca. 2,5 MB)':''}`:'keine']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   $('#okN').textContent=g.length;$('#send').disabled=!($('#ok1').checked&&$('#ok2').checked)||!g.length}
 const LOGO_ATT={'@odata.type':'#microsoft.graph.fileAttachment',name:'pgs-logo.png',contentType:'image/png',contentId:'pgslogo',isInline:true,contentBytes:LOGO.split(',')[1]};
-const msg=(g,to)=>({subject:N.betreff,body:{contentType:'HTML',content:mailHTML(g)},toRecipients:to.map(a=>({emailAddress:{address:a}})),attachments:[LOGO_ATT]});
+const fotoAtt=()=>fotoSlots().map(s=>({'@odata.type':'#microsoft.graph.fileAttachment',name:`foto-${s}.jpg`,contentType:'image/jpeg',contentId:'foto-'+s,isInline:true,contentBytes:IMG[s].split(',')[1]}));
+const msg=(g,to)=>({subject:N.betreff,body:{contentType:'HTML',content:mailHTML(g)},toRecipients:to.map(a=>({emailAddress:{address:a}})),attachments:[LOGO_ATT,...fotoAtt()]});
 $('#test').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Sende Testmail …';
   try{const g=hhGroups(recips())[0]||[{vn:'Benny',nn:'',mail:''}];await g2send(msg(g,[acct.username]),'send');b.textContent='Testmail gesendet an '+acct.username}
   catch(x){b.textContent='Fehler: '+x.message}setTimeout(()=>{b.textContent='Testmail an mich senden';b.disabled=false},5000)};
@@ -694,9 +815,47 @@ $('#send').onclick=async()=>{
 function hist(){$('#hist').innerHTML=ls.get('fk-hist',[]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Noch kein Versand von diesem Gerät.</td></tr>'}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-go]');if(s){step=+s.dataset.go;stepsUI();$('#steps').scrollIntoView({block:'nearest'})}});
 
+/* Rubriken anpassen */
+function rubEd(){
+  $('#rubEd').innerHTML=RUB.map(([k,l],i)=>`<div class="rrow"><input data-rl="${k}" value="${esc(l)}" aria-label="Name der Rubrik ${i+1}"><button class="btn" type="button" data-rmv="${k}:-1" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn" type="button" data-rmv="${k}:1" aria-label="Nach unten" ${i<RUB.length-1?'':'disabled'}>↓</button><button class="btn" type="button" data-rdel="${k}" ${RUB.length>1?'':'disabled'}>Entfernen</button></div>`).join('')}
+function rubChanged(){saveRUB();rubEd();editor();$('#nfR').innerHTML='';notes()}
+document.addEventListener('change',e=>{const k=e.target.dataset.rl;if(!k)return;const r=RUB.find(x=>x[0]===k),v=e.target.value.trim();if(!r)return;
+  if(!v||RUB.some(x=>x!==r&&norm(x[1])===norm(v))){e.target.value=r[1];return}
+  if(v!==r[1]){r[2]=[...new Set([...(r[2]||[]),r[1]])];r[1]=v;rubChanged()}});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-rmv]'),d=e.target.closest('[data-rdel]');
+  if(m){const [k,dir]=m.dataset.rmv.split(':'),i=RUB.findIndex(x=>x[0]===k),j=i+ +dir;if(i<0||j<0||j>=RUB.length)return;[RUB[i],RUB[j]]=[RUB[j],RUB[i]];rubChanged();$(`[data-rmv="${k}:${dir}"]`)?.focus()}
+  if(d){const r=RUB.find(x=>x[0]===d.dataset.rdel);if(!r||RUB.length<2)return;
+    if((N[r[0]]||'').trim()&&!confirm(`Die Rubrik „${r[1]}“ enthält schon Text. Trotzdem entfernen?`))return;RUB=RUB.filter(x=>x!==r);rubChanged()}});
+$('#rubAdd').onclick=()=>{let n=1;while(RUB.some(x=>norm(x[1])===norm('Neue Rubrik'+(n>1?' '+n:''))))n++;RUB.push(['r'+Date.now().toString(36),'Neue Rubrik'+(n>1?' '+n:'')]);rubChanged();const ins=document.querySelectorAll('#rubEd input');ins[ins.length-1]?.select()};
+$('#rubReset').onclick=()=>{if(!confirm('Rubriken auf die Standardliste zurücksetzen? Text in eigenen Rubriken wird dann nicht mehr angezeigt.'))return;RUB=RUBDEF.map(x=>[...x]);rubChanged()};
+
+/* Fotos im Freundesbrief */
+const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('fk-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const run=(mode,f)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('fotos',mode),q=f(t.objectStore('fotos'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}));
+  return {all:()=>open().then(d=>new Promise((res,rej)=>{const out={},c=d.transaction('fotos').objectStore('fotos').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out[k.key]=k.value;k.continue()}else res(out)};c.onerror=()=>rej(c.error)})),
+    put:(k,v)=>run('readwrite',s=>s.put(v,k)),del:k=>run('readwrite',s=>s.delete(k)),clear:()=>run('readwrite',s=>s.clear())}})();
+let IMG={};
+const fotoSlots=()=>['top',...RUB.map(([k])=>'nach-'+k)].filter(s=>IMG[s]);
+const fotoCap=s=>(N.foto&&N.foto[s]&&N.foto[s].cap)||'';
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const sc=Math.min(1,1200/im.naturalWidth,1500/im.naturalHeight),W=Math.round(im.naturalWidth*sc),H=Math.round(im.naturalHeight*sc),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
+    let q=.82,d=cv.toDataURL('image/jpeg',q);while(d.length>380000&&q>.45){q-=.08;d=cv.toDataURL('image/jpeg',q)}res(d)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Das Bild konnte nicht gelesen werden. Bitte als JPG oder PNG wählen.'))};im.src=u})}
+function slotHTML(s,where){const im=IMG[s];
+  if(!im)return `<div class="foto e"><label class="btn fadd">+ Foto ${where}<input class="vh" type="file" accept="image/*" data-foto="${s}"></label></div>`;
+  return `<div class="foto"><img src="${im}" alt="Foto ${esc(where)}"><div class="fld" style="margin:10px 0 8px"><label for="fc-${s}">Bildunterschrift (optional)</label><input id="fc-${s}" data-cap="${s}" value="${esc(fotoCap(s))}"></div>
+    <span class="frow"><label class="btn fadd">Foto ersetzen<input class="vh" type="file" accept="image/*" data-foto="${s}"></label><button class="btn fadd" type="button" data-fdel="${s}">Foto entfernen</button></span></div>`}
+document.addEventListener('change',async e=>{const s=e.target.dataset.foto;if(!s||!e.target.files[0])return;const lab=e.target.closest('label');if(lab)lab.firstChild.textContent='Foto wird verkleinert …';
+  try{IMG[s]=await shrink(e.target.files[0]);try{await idb.put(s,IMG[s])}catch{err('Foto konnte nicht dauerhaft gespeichert werden; es bleibt bis zum Neuladen erhalten.')}}catch(x){err(x.message)}editor()});
+document.addEventListener('input',e=>{const s=e.target.dataset.cap;if(!s)return;N.foto=N.foto||{};N.foto[s]={cap:e.target.value};save()});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-fdel]')?.dataset.fdel;if(!s)return;delete IMG[s];if(N.foto)delete N.foto[s];save();idb.del(s).catch(()=>{});editor()});
+idb.all().then(a=>{IMG=a||{};if($('#rubs').innerHTML)editor();if(step===3)preview()}).catch(()=>{});
+const fotoBytes=()=>fotoSlots().reduce((t,s)=>t+IMG[s].length,0);
+
 /* Copilot-Auftrag */
 function buildPrompt(){const words=$('#aiLen').value==='kurz'?150:250;
-  const inp=RUB.filter(([k])=>N[k].trim()).map(([k,l])=>l+':\n'+N[k]).join('\n\n');
+  const inp=RUB.filter(([k])=>(N[k]||'').trim()).map(([k,l])=>l+':\n'+N[k]).join('\n\n');
   return `Du formulierst den monatlichen Freundesbrief „Gemeinsam unterwegs“ von Benjamin Wirtz („Benny“), Geschäftsführer der Paul-Gerhardt-Schule Kaiserslautern, an seinen Freundeskreis.
 Halte dich streng an diese Schreibregeln:
 ${RG.r}
