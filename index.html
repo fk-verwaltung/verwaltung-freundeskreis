@@ -408,9 +408,9 @@ const dateOut=iso=>iso?iso+'T12:00:00Z':null;
 const sum=(a,k)=>a.reduce((s,c)=>s+(c[k]||0),0);
 const ST={A:'Aktiver Freund',E:'Formular eingegangen',O:'Formular ausstehend',X:'Sonstiger Status'};
 const NL={j:'Ja',n:'Keine Einwilligung',a:'Abgemeldet'};
-const RUBDEF=[['vorweg','Ein Wort vorweg'],['dienst','Aus meinem Dienst'],['schule','Aus unserer Schule'],['beten','Mitbeten'],['tragen','Gemeinsam tragen'],['ausblick','Ausblick']];
-let RUB=(()=>{const r=ls.get('fk-rubriken',null);return Array.isArray(r)&&r.length&&r.every(x=>x&&x[0]&&x[1])?r:RUBDEF.map(x=>[...x])})();
-const saveRUB=()=>ls.set('fk-rubriken',RUB);
+const RUBDEF=[['dienst','Mitten im Dienst',['Aus meinem Dienst','Aus unserer Schule']],['lernen','Was ich gerade lerne'],['gedanke','Ein Gedanke für dich',['Ein Wort vorweg']],['beten','Mitbeten'],['danken','Mitdanken',['Gemeinsam tragen']],['ausblick','Ein Blick nach vorne',['Ausblick']]];
+let RUB=(()=>{const r=ls.get('fk-rubriken2',null);return Array.isArray(r)&&r.length&&r.every(x=>x&&x[0]&&x[1])?r:RUBDEF.map(x=>[x[0],x[1],[...(x[2]||[])]])})();
+const saveRUB=()=>ls.set('fk-rubriken2',RUB);
 const LOGO=document.querySelector('.logo img').src;
 let CFG=ls.get('fk-cfg',null),GOAL=ls.get('fk-ziel',6500);
 function err(msg){$('#gErr').innerHTML=msg?`<div class="err">${esc(msg)}</div>`:''}
@@ -827,7 +827,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-rmv]'),d=e
   if(d){const r=RUB.find(x=>x[0]===d.dataset.rdel);if(!r||RUB.length<2)return;
     if((N[r[0]]||'').trim()&&!confirm(`Die Rubrik „${r[1]}“ enthält schon Text. Trotzdem entfernen?`))return;RUB=RUB.filter(x=>x!==r);rubChanged()}});
 $('#rubAdd').onclick=()=>{let n=1;while(RUB.some(x=>norm(x[1])===norm('Neue Rubrik'+(n>1?' '+n:''))))n++;RUB.push(['r'+Date.now().toString(36),'Neue Rubrik'+(n>1?' '+n:'')]);rubChanged();const ins=document.querySelectorAll('#rubEd input');ins[ins.length-1]?.select()};
-$('#rubReset').onclick=()=>{if(!confirm('Rubriken auf die Standardliste zurücksetzen? Text in eigenen Rubriken wird dann nicht mehr angezeigt.'))return;RUB=RUBDEF.map(x=>[...x]);rubChanged()};
+$('#rubReset').onclick=()=>{if(!confirm('Rubriken auf die Standardliste zurücksetzen? Text in eigenen Rubriken wird dann nicht mehr angezeigt.'))return;RUB=RUBDEF.map(x=>[x[0],x[1],[...(x[2]||[])]]);rubChanged()};
 
 /* Fotos im Freundesbrief */
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('fk-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
