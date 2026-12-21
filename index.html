@@ -116,6 +116,12 @@ a.lnk{color:var(--pri2)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
 .frow{display:flex;gap:8px;flex-wrap:wrap}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;margin-bottom:8px;align-items:center}.rrow .btn{padding:6px 12px}
+.fld .lbl{font-weight:500;font-size:14px}
+.rtbar{display:flex;flex-wrap:wrap;gap:4px}
+.tb{font:inherit;font-size:14px;min-width:40px;min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;padding:2px 8px}.tb:hover{background:var(--skyl)}
+.rt-ed{min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);line-height:1.5;overflow-wrap:anywhere;font-size:16px}
+.rt-ed.sm{min-height:70px}.rt-ed:focus{outline:2px solid var(--gold);outline-offset:1px}.rt-ed:empty::before{content:attr(data-ph);color:var(--mut)}
+.letter .rt{margin:0 0 10px}
 .letter figure{margin:16px 0 12px}.letter figure img{display:block;width:100%;height:auto;border-radius:4px}.letter figcaption{font-size:13px;color:#526F82;margin-top:6px}
 @media(max-width:900px){nav.side .who{display:none}}
 </style>
@@ -263,14 +269,16 @@ a.lnk{color:var(--pri2)}
       <div class="fld"><label for="nBetreff">Betreff</label><input id="nBetreff"></div>
     </div>
     <div class="fld"><label for="nAnrede">Persönliche Anrede ({Vorname} wird ersetzt)</label><input id="nAnrede"></div>
+    <div id="introBox"></div>
     <details class="card" style="background:var(--bg);margin-bottom:16px;padding:14px 16px"><summary style="cursor:pointer;font-weight:500;min-height:32px">Rubriken anpassen (umbenennen, ergänzen, sortieren)</summary>
-      <p class="note" style="margin:8px 0 12px">Die persönliche Anrede bleibt fest. Namen ändern und mit Enter bestätigen. Gilt auch für die Notizen und den Copilot-Auftrag.</p>
+      <p class="note" style="margin:8px 0 12px">Die persönliche Anrede bleibt fest. Namen ändern und mit Enter bestätigen. Ein leerer Name ergibt ein Textfeld ohne Überschrift. Gilt auch für die Notizen und den Copilot-Auftrag.</p>
       <div id="rubEd"></div>
-      <div class="frow" style="margin-top:6px"><button class="btn" type="button" id="rubAdd">+ Rubrik hinzufügen</button><button class="btn" type="button" id="rubReset">Standard wiederherstellen</button></div>
+      <div class="frow" style="margin-top:6px"><button class="btn" type="button" id="rubAdd">+ Rubrik hinzufügen</button><button class="btn" type="button" id="rubAddT">+ Textfeld ohne Überschrift</button><button class="btn" type="button" id="rubReset">Standard wiederherstellen</button></div>
       <p class="note" style="margin:12px 0 0">Hinweis: Ist die Spalte „Rubrik“ in der Liste „Freundesbrief-Notizen“ eine Auswahlspalte, neue Rubriknamen dort einmal als Auswahl ergänzen. Sonst speichert die App die Notiz ohne Rubrik.</p>
     </details>
     <div id="rubs"></div>
     <div class="fld"><label for="nGruss">Gruß</label><textarea id="nGruss" style="min-height:70px"></textarea></div>
+    <div id="psBox"></div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><button class="btn" data-go="1">Zurück</button><span><button class="btn" id="reset">Entwurf leeren</button> <button class="btn p" data-go="3">Weiter zur Vorschau</button></span></div>
   </div>
   <div class="card st hide" id="st3">
@@ -484,7 +492,7 @@ async function loadAll(){
   if(L.v){$('#loadT').textContent='Lese Kontaktverlauf …';const lk=col('v','Kontakt');VL=(await all(`/sites/${SITE.id}/lists/${L.v.id}/items?$expand=fields&$top=500`)).map(it=>({id:it.id,
     c:lk?String(it.fields[lk+'LookupId']??''):'',t:fv(it,'v','Notiz','Titel','Title')||'',d:toIso(fv(it,'v','Datum'))||toIso(it.createdDateTime),a:fv(it,'v','Art')||'',by:it.createdBy?.user?.displayName||''}))}
 }
-function rubKey(v){const n=norm(v);const def=k=>(RUBDEF.find(x=>x[0]===k)||[])[1];const r=RUB.find(([k,l,a])=>norm(l)===n||(a||[]).some(x=>norm(x)===n)||norm(def(k))===n)||RUB.find(([k,l])=>n&&n.includes(norm(l).slice(0,8)));return r?r[0]:(RUB.find(x=>x[0]==='dienst')||RUB[0])[0]}
+function rubKey(v){const n=norm(v);if(!n)return (RUB.find(x=>x[0]==='dienst')||RUB[0])[0];const def=k=>(RUBDEF.find(x=>x[0]===k)||[])[1];const r=RUB.find(([k,l,a])=>(l&&norm(l)===n)||(a||[]).some(x=>norm(x)===n)||norm(def(k))===n)||RUB.find(([k,l])=>l&&n.includes(norm(l).slice(0,8)));return r?r[0]:(RUB.find(x=>x[0]==='dienst')||RUB[0])[0]}
 const lastOf=c=>VL.filter(v=>v.c===String(c.id)).reduce((m,v)=>v.d>m?v.d:m,c.last||c.anfrage||'');
 
 /* ---------- Übersicht ---------- */
@@ -688,13 +696,13 @@ const monName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('de-DE',{month:'l
 const shiftM=(m,n)=>{const d=new Date(m+'-15T12:00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const openN=()=>NT.filter(n=>!n.u&&!n.v&&n.d.startsWith(MON));
 function notes(){
-  if(!$('#nfR').innerHTML){const o=$('#nfR').dataset.v;$('#nfR').innerHTML=RUB.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');if(o&&RUB.some(r=>r[0]===o))$('#nfR').value=o}
+  if(!$('#nfR').innerHTML){const o=$('#nfR').dataset.v;$('#nfR').innerHTML=RUB.map(([k,l])=>`<option value="${k}">${esc(l||'(ohne Überschrift)')}</option>`).join('');if(o&&RUB.some(r=>r[0]===o))$('#nfR').value=o}
   if(!$('#nfD').value)$('#nfD').value=TODAY;
   $('#ntM').textContent=monName(MON);
   if(!L.n){$('#ntL').innerHTML=`<li class="note">Die Liste „${esc(CFG.l2)}“ wurde nicht gefunden.</li>`;$('#nfB').disabled=true;return}
   $('#ntF').innerHTML=[['offen','Offen'],['verwendet','Verwendet'],['alle','Alle']].map(([k,l])=>`<button class="chip" data-nf="${k}" aria-pressed="${ntF===k}">${l}</button>`).join('');
   const Lx=NT.filter(n=>n.d.startsWith(MON)&&(ntF==='alle'||(ntF==='offen'?!n.u:!!n.u))).sort((a,b)=>b.d.localeCompare(a.d));
-  $('#ntL').innerHTML=Lx.map(n=>`<li style="display:grid;gap:4px"><span style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill s-O">${esc((RUB.find(r=>r[0]===n.r)||['','ohne Rubrik'])[1])}</span><span class="note">${dDE(n.d)}</span>${n.v?'<span class="pill s-E">vertraulich</span>':''}${n.u?`<span class="note">verwendet in ${esc(n.u)}</span>`:''}<button class="btn" data-del="${esc(n.id)}" style="margin-left:auto;min-height:36px;padding:4px 10px;font-size:13px">Löschen</button></span><span>${esc(n.t)}</span>${n.det?`<span class="note" style="white-space:pre-line">${esc(n.det)}</span>`:''}</li>`).join('')||'<li class="note">Keine Notizen in dieser Auswahl.</li>';
+  $('#ntL').innerHTML=Lx.map(n=>`<li style="display:grid;gap:4px"><span style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill s-O">${esc((RUB.find(r=>r[0]===n.r)||['','ohne Rubrik'])[1]||'ohne Überschrift')}</span><span class="note">${dDE(n.d)}</span>${n.v?'<span class="pill s-E">vertraulich</span>':''}${n.u?`<span class="note">verwendet in ${esc(n.u)}</span>`:''}<button class="btn" data-del="${esc(n.id)}" style="margin-left:auto;min-height:36px;padding:4px 10px;font-size:13px">Löschen</button></span><span>${esc(n.t)}</span>${n.det?`<span class="note" style="white-space:pre-line">${esc(n.det)}</span>`:''}</li>`).join('')||'<li class="note">Keine Notizen in dieser Auswahl.</li>';
   $('#ntGo').textContent=`Freundesbrief aus ${openN().length} Notizen erstellen`;
 }
 $('#mPrev').onclick=()=>{MON=shiftM(MON,-1);notes();fromNUI()};$('#mNext').onclick=()=>{MON=shiftM(MON,1);notes();fromNUI()};
@@ -702,7 +710,7 @@ $('#nfR').addEventListener('change',e=>e.target.dataset.v=e.target.value);
 $('#nf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#nfT').value.trim();if(!t||!L.n)return;$('#nfB').disabled=true;
   try{const d=$('#nfD').value||TODAY,r=$('#nfR').value,v=$('#nfV').checked;
     const f={[col('n','Stichpunkt','Titel','Title')||'Title']:t};const cd=col('n','Datum'),cr=col('n','Rubrik'),cv=col('n','Vertraulich');
-    if(cd)f[cd]=dateOut(d);if(cr)f[cr]=(RUB.find(x=>x[0]===r)||RUB[0])[1];if(cv)f[cv]=v;
+    if(cd)f[cd]=dateOut(d);const rl=(RUB.find(x=>x[0]===r)||RUB[0])[1];if(cr&&rl)f[cr]=rl;if(cv)f[cv]=v;
     let it;try{it=await gx(`/sites/${SITE.id}/lists/${L.n.id}/items`,{method:'POST',body:JSON.stringify({fields:f})})}
     catch(x){if(!cr)throw x;const rn=f[cr];delete f[cr];it=await gx(`/sites/${SITE.id}/lists/${L.n.id}/items`,{method:'POST',body:JSON.stringify({fields:f})});err(`Notiz gespeichert, aber ohne Rubrik: „${rn}“ ist in der Spalte „Rubrik“ noch keine Auswahl. Bitte dort ergänzen.`)}
     NT.push({id:it.id,t,det:'',d,r,v,u:''});$('#nfT').value='';$('#nfV').checked=false;MON=d.slice(0,7);ntF='offen';notes();fromNUI();
@@ -712,7 +720,7 @@ document.addEventListener('click',async e=>{const f=e.target.closest('[data-nf]'
     try{await gx(`/sites/${SITE.id}/lists/${L.n.id}/items/${d.dataset.del}`,{method:'DELETE'});NT=NT.filter(n=>n.id!==d.dataset.del);notes();fromNUI()}catch(x){err('Löschen fehlgeschlagen: '+x.message)}}});
 $('#ntGo').addEventListener('click',()=>{step=2;setTimeout(()=>{stepsUI();fillFromNotes()},0)});
 function fillFromNotes(){const o=openN();if(!o.length)return;
-  RUB.forEach(([k])=>{const ns=o.filter(n=>n.r===k).sort((a,b)=>a.d.localeCompare(b.d));if(ns.length)N[k]=ns.map(n=>'• '+n.t+(n.det?' – '+n.det.replace(/\s+/g,' '):'')).join('\n')+(k==='tragen'?'\n{Stand}':'')});
+  RUB.forEach(([k])=>{const ns=o.filter(n=>n.r===k).sort((a,b)=>a.d.localeCompare(b.d));if(ns.length)N[k]=p2h(ns.map(n=>'• '+n.t+(n.det?' – '+n.det.replace(/\s+/g,' '):'')).join('\n'))});
   save();editor();fromNUI(true)}
 function fromNUI(done){if(!L.n){$('#fromN').classList.add('hide');return}
   const o=openN(),v=NT.filter(n=>n.v&&n.d.startsWith(MON)).length;
@@ -722,8 +730,25 @@ function fromNUI(done){if(!L.n){$('#fromN').classList.add('hide');return}
 
 /* ---------- Freundesbrief ---------- */
 const mNow=new Date();
-const DEF={nr:`Freundesbrief | ${mNow.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}`,betreff:'Gemeinsam unterwegs – Der Freundesbrief',anrede:'Hallo {Vorname},',gruss:'Liebe Grüße\nBenny',...Object.fromEntries(RUB.map(r=>[r[0],'']))};
-let N={...DEF,...ls.get('fk-brief',{})};
+const FS={1:12,2:13,4:18,5:20,6:24,7:28};
+function clean(html){const t=document.createElement('template');t.innerHTML=String(html||'');
+  const fsOf=c=>{if(c.tagName==='FONT'&&FS[c.getAttribute('size')])return FS[c.getAttribute('size')];const v=parseFloat(c.style&&c.style.fontSize);if(!v||!/px$/.test(c.style.fontSize))return null;const r=Math.min(28,Math.max(12,Math.round(v)));return r===16?null:r};
+  const walk=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3){s+=esc(c.nodeValue.replace(/\n/g,' '));return}if(c.nodeType!==1)return;const tg=c.tagName.toLowerCase();if(tg==='br'){s+='<br>';return}if(['script','style','template'].includes(tg))return;
+    let w=walk(c);const st=c.style||{};
+    if(tg==='div'||tg==='p'||tg==='li'){if(s&&!s.endsWith('<br>'))s+='<br>';if(tg==='li')w='• '+w;if(w==='<br>'||!w){s+='<br>';return}}
+    if(tg==='b'||tg==='strong'||st.fontWeight==='bold'||+st.fontWeight>=600)w=`<b>${w}</b>`;if(tg==='i'||tg==='em'||st.fontStyle==='italic')w=`<i>${w}</i>`;if(tg==='u'||/underline/.test(st.textDecoration||st.textDecorationLine||''))w=`<u>${w}</u>`;
+    const fs=fsOf(c);if(fs)w=`<span style="font-size:${fs}px;line-height:1.35">${w}</span>`;s+=w;if((tg==='div'||tg==='p'||tg==='li')&&!w.endsWith('<br>'))s+='<br>'});return s};
+  return walk(t.content).replace(/(<br>)+$/,'')}
+const p2h=s=>esc(s||'').replace(/\n/g,'<br>');
+const h2t=h=>{const d=document.createElement('div');d.innerHTML=clean(h).replace(/<br>/g,'\n');return d.textContent};
+const hasT=k=>!!h2t(N[k]).trim();
+const MON_RE=/(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4})/;
+const MONS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const nrOf=s=>{const m=String(s||'').match(/#\s*(\d+)/);return m?+m[1]:0};
+const nextNrTxt=()=>{const l=ls.get('fk-nr-last',null);return l?`Freundesbrief #${l.n+1} | ${monName(shiftM(l.m,1))}`:`Freundesbrief #1 | ${monName(TODAY.slice(0,7))}`};
+const DEF={nr:nextNrTxt(),intro:'',ps:'',fmt:2,betreff:'Gemeinsam unterwegs – Der Freundesbrief',anrede:'Hallo {Vorname},',gruss:'Liebe Grüße\nBenny',...Object.fromEntries(RUB.map(r=>[r[0],'']))};
+const NST=ls.get('fk-brief',{});if(!NST.fmt){Object.keys(NST).forEach(k=>{if(!['nr','betreff','anrede','gruss','foto'].includes(k)&&typeof NST[k]==='string')NST[k]=p2h(NST[k])});NST.fmt=2}
+let N={...DEF,...NST};
 const save=()=>ls.set('fk-brief',N);
 const RDEF=`- Du-Form, herzlich und persönlich, mit einem Augenzwinkern. Nicht werblich, nicht pathetisch.
 - Schreib in der Ich-Form als Benny, einfach und ehrlich, kurze Sätze.
@@ -750,21 +775,34 @@ function recUI(){
   $('#rInfo').innerHTML=`<b>${r.length} Empfänger in ${hhGroups(r).length} Mails.</b> Ausgeschlossen: ${sel.filter(c=>c.nl==='n').length} ohne Einwilligung, ${sel.filter(c=>c.nl==='a').length} abgemeldet, ${sel.filter(c=>c.nl==='j'&&!/@/.test(c.mail)).length} ohne E-Mail.`;
   $('#rList').innerHTML=hhGroups(r).map(g=>`<li><span>${esc(names(g))} ${esc(g[0].nn)}</span><span class="note">${esc(g[0].mail)}</span></li>`).join('')||'<li class="note">Keine Empfänger ausgewählt.</li>';
 }
+const TB=[['bold','<b>F</b>','Fett'],['italic','<i>K</i>','Kursiv'],['underline','<u>U</u>','Unterstrichen'],['s2','<small>A</small>','Kleinere Schrift'],['s3','A','Normale Schrift'],['s5','A+','Größere Schrift'],['s6','A++','Sehr große Schrift'],['removeFormat','⌫','Formatierung entfernen']].map(([c,t,l])=>`<button type="button" class="tb" data-cmd="${c}" title="${l}" aria-label="${l}">${t}</button>`).join('');
+const RT=(k,label,ph,sm)=>`<div class="fld"><span class="lbl" id="l-${k}">${label}</span><div class="rtbar" role="toolbar" aria-label="Formatierung">${TB}</div><div class="rt-ed${sm?' sm':''}" id="r-${k}" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="l-${k}" data-k="${k}" data-ph="${esc(ph||'')}">${clean(N[k])}</div></div>`;
+document.addEventListener('mousedown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;const ed=b.closest('.fld').querySelector('.rt-ed'),sel=getSelection();
+  if(!ed.contains(sel.anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}
+  try{document.execCommand('styleWithCSS',false,false)}catch{}const c=b.dataset.cmd;
+  if(c[0]==='s'&&c.length===2)document.execCommand('fontSize',false,c[1]);else document.execCommand(c,false,null);
+  N[ed.dataset.k]=ed.innerHTML;save()});
+document.addEventListener('paste',e=>{const ed=e.target.closest&&e.target.closest('.rt-ed');if(!ed)return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
 function editor(){
   $('#nNr').value=N.nr;$('#nBetreff').value=N.betreff;$('#nAnrede').value=N.anrede;$('#nGruss').value=N.gruss;
-  $('#rubs').innerHTML=slotHTML('top','am Anfang einfügen')+RUB.map(([k,l])=>`<div class="fld"><label for="r-${k}">${esc(l)}</label><textarea id="r-${k}" data-k="${k}">${esc(N[k])}</textarea></div>`+slotHTML('nach-'+k,`nach „${esc(l)}“ einfügen`)).join('')+'<p class="note" style="margin-top:-6px">{Stand} setzt den aktuellen Stand zum Finanzierungsziel ein. Fotos werden automatisch verkleinert und nur in diesem Browser gespeichert.</p>';
+  $('#introBox').innerHTML=RT('intro','Ein paar Sätze direkt unter der Anrede (ohne Überschrift, optional)','z. B. ein, zwei persönliche Sätze zum Einstieg',1);
+  $('#psBox').innerHTML=RT('ps','PS (optional, erscheint unter dem Gruß)','z. B. Hinweis auf einen Termin',1);
+  $('#rubs').innerHTML=slotHTML('top','am Anfang einfügen')+RUB.map(([k,l])=>RT(k,l?esc(l):'Textfeld ohne Überschrift')+slotHTML('nach-'+k,l?`nach „${esc(l)}“ einfügen`:'nach diesem Textfeld einfügen')).join('')+'<p class="note" style="margin-top:-6px">{Stand} setzt den aktuellen Stand zum Finanzierungsziel ein. Fotos werden automatisch verkleinert und nur in diesem Browser gespeichert.</p>';
   rubEd();
 }
-document.addEventListener('input',e=>{const t=e.target,m={nNr:'nr',nBetreff:'betreff',nAnrede:'anrede',nGruss:'gruss'};if(t.dataset.k)N[t.dataset.k]=t.value;else if(m[t.id])N[m[t.id]]=t.value;else return;save()});
+document.addEventListener('input',e=>{const t=e.target,m={nNr:'nr',nBetreff:'betreff',nAnrede:'anrede',nGruss:'gruss'};if(t.dataset.k)N[t.dataset.k]=t.isContentEditable?t.innerHTML:t.value;else if(m[t.id])N[m[t.id]]=t.value;else return;save()});
 document.addEventListener('change',e=>{const k=e.target.dataset.rs;if(k){rStat[k]=e.target.checked;recUI()}if(e.target.id==='pv')preview();if(e.target.id==='ok1'||e.target.id==='ok2')$('#send').disabled=!($('#ok1').checked&&$('#ok2').checked)||!recips().length});
-$('#reset').onclick=()=>{if(!confirm('Den ganzen Entwurf mit Texten und Fotos leeren?'))return;N={...DEF};IMG={};idb.clear().catch(()=>{});save();editor()};
+$('#reset').onclick=()=>{if(!confirm('Den ganzen Entwurf mit Texten und Fotos leeren?'))return;N={...DEF,nr:nextNrTxt()};IMG={};idb.clear().catch(()=>{});save();editor()};
 const stand=()=>{const Z=C.filter(c=>c.st==='A'||c.st==='E'),mv=sum(Z,'mv');return `Aktuell tragen ${Z.filter(c=>c.betrag).length} Zusagen rund ${eur(Math.round(mv),0)} im Monat, das sind ${Math.round(mv/GOAL*100)} % unseres Ziels.`};
 const sub=(s,g)=>String(s).replaceAll('{Vorname}',names(g)).replaceAll('{Stand}',stand());
+const subH=(h,g)=>clean(h).replaceAll('{Vorname}',esc(names(g))).replaceAll('{Stand}',esc(stand()));
+const psH=g=>(/^\s*p\.?\s*s\b/i.test(h2t(N.ps))?'':'<b>PS:</b> ')+subH(N.ps,g);
 const figL=s=>IMG[s]?`<figure><img src="${IMG[s]}" alt="${esc(fotoCap(s))}">${fotoCap(s)?`<figcaption>${esc(fotoCap(s))}</figcaption>`:''}</figure>`:'';
 const figM=s=>IMG[s]?`<div style="margin:18px 0 12px"><img src="cid:foto-${s}" width="564" alt="${esc(fotoCap(s))}" style="display:block;width:100%;max-width:564px;height:auto;border-radius:4px">${fotoCap(s)?`<div style="font-size:13px;color:#526F82;margin-top:6px">${esc(fotoCap(s))}</div>`:''}</div>`:'';
 function letterHTML(g){
   return `<div class="lh"><img alt="Paul-Gerhardt-Schule Kaiserslautern" src="${LOGO}"></div><div class="lt"><h2>Gemeinsam unterwegs</h2><p>${esc(N.nr)}</p></div>
-  <div class="lb">${figL('top')}<p style="margin-top:18px">${esc(sub(N.anrede,g))}</p>${RUB.map(([k,l])=>((N[k]||'').trim()?`<h4>${esc(l)}</h4><p>${esc(sub(N[k],g))}</p>`:'')+figL('nach-'+k)).join('')}<p style="margin-top:20px">${esc(sub(N.gruss,g))}</p></div>
+  <div class="lb">${figL('top')}<p style="margin-top:18px">${esc(sub(N.anrede,g))}</p>${hasT('intro')?`<div class="rt">${subH(N.intro,g)}</div>`:''}${RUB.map(([k,l])=>(hasT(k)?(l?`<h4>${esc(l)}</h4>`:'')+`<div class="rt">${subH(N[k],g)}</div>`:'')+figL('nach-'+k)).join('')}<p style="margin-top:20px">${esc(sub(N.gruss,g))}</p>${hasT('ps')?`<div class="rt" style="margin-top:18px">${psH(g)}</div>`:''}</div>
   <div class="lf">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</div>`;
 }
 const br=s=>esc(s).replace(/\n/g,'<br>');
@@ -774,13 +812,13 @@ function mailHTML(g){
 <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:6px">
 <tr><td align="center" style="padding:18px 28px;border-bottom:4px solid #F2BA00"><img src="cid:pgslogo" width="180" alt="Paul-Gerhardt-Schule Kaiserslautern" style="display:block;width:180px;height:auto"></td></tr>
 <tr><td style="background:#10364E;padding:22px 28px;${F}"><div style="font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:600;color:#ffffff">Gemeinsam unterwegs</div><div style="color:#CADBEA;font-size:14px;margin-top:4px">${esc(N.nr)}</div></td></tr>
-<tr><td style="padding:8px 28px 18px;${F}font-size:16px;line-height:1.6;color:#1d2b33">${figM('top')}<p style="margin:18px 0 10px">${br(sub(N.anrede,g))}</p>
-${RUB.map(([k,l])=>((N[k]||'').trim()?`<div style="font-family:'Roboto Slab',Georgia,serif;font-size:17px;font-weight:600;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA">${esc(l)}</div><p style="margin:0 0 10px">${br(sub(N[k],g))}</p>`:'')+figM('nach-'+k)).join('')}
-<p style="margin:20px 0 0">${br(sub(N.gruss,g))}</p></td></tr>
+<tr><td style="padding:8px 28px 18px;${F}font-size:16px;line-height:1.6;color:#1d2b33">${figM('top')}<p style="margin:18px 0 10px">${br(sub(N.anrede,g))}</p>${hasT('intro')?`<div style="margin:0 0 10px">${subH(N.intro,g)}</div>`:''}
+${RUB.map(([k,l])=>(hasT(k)?(l?`<div style="font-family:'Roboto Slab',Georgia,serif;font-size:17px;font-weight:600;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA">${esc(l)}</div>`:'<div style="height:10px"></div>')+`<div style="margin:0 0 10px">${subH(N[k],g)}</div>`:'')+figM('nach-'+k)).join('')}
+<p style="margin:20px 0 0">${br(sub(N.gruss,g))}</p>${hasT('ps')?`<div style="margin:18px 0 0">${psH(g)}</div>`:''}</td></tr>
 <tr><td style="background:#f2f5f7;padding:16px 28px;${F}font-size:12.5px;line-height:1.5;color:#526F82">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</td></tr>
 </table></td></tr></table></body></html>`;
 }
-const countW=()=>RUB.reduce((s,[k])=>s+((N[k]||'').trim()?N[k].trim().split(/\s+/).length:0),0);
+const countW=()=>[...RUB.map(r=>r[0]),'intro','ps'].reduce((s,k)=>{const t=h2t(N[k]).trim();return s+(t?t.split(/\s+/).length:0)},0);
 function preview(){
   const gs=hhGroups(recips()),pv=$('#pv'),cur=pv.value;
   pv.innerHTML=gs.map((g,i)=>`<option value="${i}">Vorschau für ${esc(names(g)+' '+g[0].nn)}</option>`).join('')||'<option value="0">Vorschau</option>';
@@ -802,14 +840,16 @@ $('#test').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Sen
   catch(x){b.textContent='Fehler: '+x.message}setTimeout(()=>{b.textContent='Testmail an mich senden';b.disabled=false},5000)};
 async function g2send(m,mode){if(mode==='draft')return gx('/me/messages',{method:'POST',body:JSON.stringify(m)});return gx('/me/sendMail',{method:'POST',body:JSON.stringify({message:m,saveToSentItems:true})})}
 $('#send').onclick=async()=>{
-  const gs=hhGroups(recips()),mode=document.querySelector('[name=mode]:checked').value;let ok=0,fail=[];
+  const gs=hhGroups(recips()),mode=document.querySelector('[name=mode]:checked').value,sentNr=N.nr;let ok=0,fail=[];
   $('#send').disabled=true;$('#sendState').classList.remove('hide');
   for(let i=0;i<gs.length;i++){try{await g2send(msg(gs[i],[gs[i][0].mail]),mode);ok++}catch(x){fail.push(gs[i][0].mail+': '+x.message)}
     $('#progI').style.width=((i+1)/gs.length*100)+'%';$('#progT').textContent=`${i+1} von ${gs.length} ${mode==='draft'?'Entwürfen angelegt':'Mails gesendet'}`;
     await new Promise(s=>setTimeout(s,400))}
   $('#progT').textContent=`Fertig: ${ok} ${mode==='draft'?'Entwürfe in Outlook angelegt':'Mails gesendet'}.`+(fail.length?` Fehlgeschlagen: ${fail.join(' · ')}`:'');
-  const H=ls.get('fk-hist',[]);H.unshift([N.nr,dDE(TODAY),ok,mode==='draft'?'Entwürfe in Outlook':'Direktversand']);ls.set('fk-hist',H.slice(0,50));hist();
-  const cu=col('n','Verwendet in');if(cu&&ok)for(const n of openN()){try{await gx(`/sites/${SITE.id}/lists/${L.n.id}/items/${n.id}/fields`,{method:'PATCH',body:JSON.stringify({[cu]:N.nr})});n.u=N.nr}catch{}}
+  const H=ls.get('fk-hist',[]);H.unshift([sentNr,dDE(TODAY),ok,mode==='draft'?'Entwürfe in Outlook':'Direktversand']);ls.set('fk-hist',H.slice(0,50));hist();
+  if(ok){const prev=ls.get('fk-nr-last',null),mm=sentNr.match(MON_RE);ls.set('fk-nr-last',{n:nrOf(sentNr)||((prev?prev.n:0)+1),m:mm?mm[2]+'-'+pad(MONS.indexOf(mm[1])+1):TODAY.slice(0,7)});
+    N.nr=nextNrTxt();save();editor();$('#progT').textContent+=` Die nächste Ausgabe ist vorbereitet: „${N.nr}“.`}
+  const cu=col('n','Verwendet in');if(cu&&ok)for(const n of openN()){try{await gx(`/sites/${SITE.id}/lists/${L.n.id}/items/${n.id}/fields`,{method:'PATCH',body:JSON.stringify({[cu]:sentNr})});n.u=sentNr}catch{}}
   notes();fromNUI();
 };
 function hist(){$('#hist').innerHTML=ls.get('fk-hist',[]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Noch kein Versand von diesem Gerät.</td></tr>'}
@@ -817,16 +857,17 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-go]');if(s
 
 /* Rubriken anpassen */
 function rubEd(){
-  $('#rubEd').innerHTML=RUB.map(([k,l],i)=>`<div class="rrow"><input data-rl="${k}" value="${esc(l)}" aria-label="Name der Rubrik ${i+1}"><button class="btn" type="button" data-rmv="${k}:-1" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn" type="button" data-rmv="${k}:1" aria-label="Nach unten" ${i<RUB.length-1?'':'disabled'}>↓</button><button class="btn" type="button" data-rdel="${k}" ${RUB.length>1?'':'disabled'}>Entfernen</button></div>`).join('')}
+  $('#rubEd').innerHTML=RUB.map(([k,l],i)=>`<div class="rrow"><input data-rl="${k}" value="${esc(l)}" placeholder="ohne Überschrift" aria-label="Name der Rubrik ${i+1}"><button class="btn" type="button" data-rmv="${k}:-1" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn" type="button" data-rmv="${k}:1" aria-label="Nach unten" ${i<RUB.length-1?'':'disabled'}>↓</button><button class="btn" type="button" data-rdel="${k}" ${RUB.length>1?'':'disabled'}>Entfernen</button></div>`).join('')}
 function rubChanged(){saveRUB();rubEd();editor();$('#nfR').innerHTML='';notes()}
 document.addEventListener('change',e=>{const k=e.target.dataset.rl;if(!k)return;const r=RUB.find(x=>x[0]===k),v=e.target.value.trim();if(!r)return;
-  if(!v||RUB.some(x=>x!==r&&norm(x[1])===norm(v))){e.target.value=r[1];return}
-  if(v!==r[1]){r[2]=[...new Set([...(r[2]||[]),r[1]])];r[1]=v;rubChanged()}});
+  if(v&&RUB.some(x=>x!==r&&norm(x[1])===norm(v))){e.target.value=r[1];return}
+  if(v!==r[1]){if(r[1])r[2]=[...new Set([...(r[2]||[]),r[1]])];r[1]=v;rubChanged()}});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-rmv]'),d=e.target.closest('[data-rdel]');
   if(m){const [k,dir]=m.dataset.rmv.split(':'),i=RUB.findIndex(x=>x[0]===k),j=i+ +dir;if(i<0||j<0||j>=RUB.length)return;[RUB[i],RUB[j]]=[RUB[j],RUB[i]];rubChanged();$(`[data-rmv="${k}:${dir}"]`)?.focus()}
   if(d){const r=RUB.find(x=>x[0]===d.dataset.rdel);if(!r||RUB.length<2)return;
-    if((N[r[0]]||'').trim()&&!confirm(`Die Rubrik „${r[1]}“ enthält schon Text. Trotzdem entfernen?`))return;RUB=RUB.filter(x=>x!==r);rubChanged()}});
+    if(hasT(r[0])&&!confirm(`Die Rubrik „${r[1]||'ohne Überschrift'}“ enthält schon Text. Trotzdem entfernen?`))return;RUB=RUB.filter(x=>x!==r);rubChanged()}});
 $('#rubAdd').onclick=()=>{let n=1;while(RUB.some(x=>norm(x[1])===norm('Neue Rubrik'+(n>1?' '+n:''))))n++;RUB.push(['r'+Date.now().toString(36),'Neue Rubrik'+(n>1?' '+n:'')]);rubChanged();const ins=document.querySelectorAll('#rubEd input');ins[ins.length-1]?.select()};
+$('#rubAddT').onclick=()=>{RUB.push(['t'+Date.now().toString(36),'']);rubChanged()};
 $('#rubReset').onclick=()=>{if(!confirm('Rubriken auf die Standardliste zurücksetzen? Text in eigenen Rubriken wird dann nicht mehr angezeigt.'))return;RUB=RUBDEF.map(x=>[x[0],x[1],[...(x[2]||[])]]);rubChanged()};
 
 /* Fotos im Freundesbrief */
@@ -854,8 +895,9 @@ idb.all().then(a=>{IMG=a||{};if($('#rubs').innerHTML)editor();if(step===3)previe
 const fotoBytes=()=>fotoSlots().reduce((t,s)=>t+IMG[s].length,0);
 
 /* Copilot-Auftrag */
+const rubName=i=>RUB[i][1]||`Textfeld ${i+1}`;
 function buildPrompt(){const words=$('#aiLen').value==='kurz'?150:250;
-  const inp=RUB.filter(([k])=>(N[k]||'').trim()).map(([k,l])=>l+':\n'+N[k]).join('\n\n');
+  const inp=RUB.map((r,i)=>[r[0],rubName(i)]).filter(([k])=>hasT(k)).map(([k,l])=>l+':\n'+h2t(N[k])).join('\n\n');
   return `Du formulierst den monatlichen Freundesbrief „Gemeinsam unterwegs“ von Benjamin Wirtz („Benny“), Geschäftsführer der Paul-Gerhardt-Schule Kaiserslautern, an seinen Freundeskreis.
 Halte dich streng an diese Schreibregeln:
 ${RG.r}
@@ -866,13 +908,13 @@ Hier sind meine Stichpunkte je Rubrik:
 ${inp}
 
 Gib nur den fertigen Text aus. Schreib jede Rubrik mit ihrem Namen als eigene Zeile darüber (z. B. „Mitbeten“), ohne Anrede, ohne Gruß, ohne weitere Erklärungen.`}
-$('#aiCopy').onclick=async()=>{if(!countW()){$('#aiState').textContent='Es gibt noch keine Stichpunkte in den Rubriken.';return}
+$('#aiCopy').onclick=async()=>{if(!RUB.some(r=>hasT(r[0]))){$('#aiState').textContent='Es gibt noch keine Stichpunkte in den Rubriken.';return}
   try{await navigator.clipboard.writeText(buildPrompt());$('#aiState').textContent='Auftrag kopiert. Jetzt Copilot öffnen, einfügen und die Antwort oben wieder einfügen.'}catch{$('#aiState').textContent='Kopieren wurde vom Browser blockiert.'}};
 $('#aiApply').onclick=()=>{const txt=$('#aiBack').value.trim();if(!txt)return;
   const out={};let cur=null;
-  for(const line of txt.split('\n')){const h=norm(line.replace(/[#*_:]/g,''));const r=RUB.find(([k,l])=>norm(l)===h);if(r){cur=r[0];out[cur]=[];continue}if(cur)out[cur].push(line)}
+  for(const line of txt.split('\n')){const h=norm(line.replace(/[#*_:]/g,''));const i=h?RUB.findIndex((x,j)=>norm(rubName(j))===h):-1,r=RUB[i];if(r){cur=r[0];out[cur]=[];continue}if(cur)out[cur].push(line)}
   const keys=Object.keys(out);if(!keys.length){$('#aiState').textContent='Keine Rubrik-Überschriften erkannt. Bitte prüfen, ob die Antwort die Rubriknamen als eigene Zeilen enthält.';return}
-  aiPrev=Object.fromEntries(RUB.map(([k])=>[k,N[k]]));keys.forEach(k=>N[k]=out[k].join('\n').trim());save();editor();$('#aiUndo').classList.remove('hide');$('#aiBack').value='';
+  aiPrev=Object.fromEntries(RUB.map(([k])=>[k,N[k]]));keys.forEach(k=>N[k]=p2h(out[k].join('\n').trim()));save();editor();$('#aiUndo').classList.remove('hide');$('#aiBack').value='';
   $('#aiState').textContent=`${keys.length} Rubriken übernommen, ${countW()} Wörter. Bitte gegenlesen.`};
 $('#aiUndo').onclick=()=>{if(!aiPrev)return;Object.assign(N,aiPrev);aiPrev=null;save();editor();$('#aiUndo').classList.add('hide');$('#aiState').textContent='Vorherige Fassung wiederhergestellt.'};
 $('#aiRules').addEventListener('input',e=>{RG.r=e.target.value;saveRG()});$('#aiStyle').addEventListener('input',e=>{RG.st=e.target.value;saveRG()});
