@@ -79,7 +79,7 @@ dl{display:grid;grid-template-columns:10em minmax(0,1fr);gap:6px 12px;font-size:
 .letter{background:#fff;color:#1d2b33;width:100%;max-width:620px;border-radius:6px;overflow:hidden;font:16px/1.6 Calibri,Carlito,"Segoe UI",Arial,sans-serif;transition:max-width .2s}.letter p,.letter div{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}.letter .lt h2{font-family:"Roboto Slab",Georgia,serif;font-weight:600}
 .letter.m{max-width:360px}
 .letter .lh{padding:18px 28px;display:flex;justify-content:center;border-bottom:4px solid #F2BA00}.letter .lh img{width:180px;height:auto}
-.letter .lt{background:#10364E;color:#fff;padding:22px 28px}.letter .lt h2{font-size:24px;color:#fff}.letter .lt p{margin:4px 0 0;color:#CADBEA;font-size:14px}
+.letter .lt{background:#10364E;color:#fff;padding:24px 28px 20px;text-align:center;border-bottom:4px solid #F2BA00}.letter .lt img{display:block;width:170px;height:auto;margin:0 auto 16px}.letter .lt h2{font-size:24px;color:#fff}.letter .lt p{margin:4px 0 0;color:#CADBEA;font-size:14px}
 .letter .lb{padding:8px 28px 18px}.letter .lb h4{font:600 17px/1.3 "Roboto Slab",Georgia,serif;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA}
 .letter .lb p{margin:0 0 10px;white-space:pre-line}.letter .lf{background:#f2f5f7;color:#526F82;font-size:12.5px;padding:16px 28px;line-height:1.5}.letter .lf a{color:#10364E}
 .prog{height:10px;background:var(--skyl);border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
@@ -108,7 +108,7 @@ nav.side{padding-top:max(20px,env(safe-area-inset-top))}
 a.lnk{color:var(--pri2)}
 .goal{background:light-dark(#F3F6F8,#112a3a);color:var(--ink);border:1px solid var(--line)}
 .goal .big{color:var(--pri2)}.goal .big small,.goal .gm,.goal .leg,.goalrow span{color:var(--mut)}
-.goal .bar{height:14px;background:var(--line);border-radius:7px}.goal .bar .a{background:var(--pri2)}.goal .bar .e{background:#79A9D6;opacity:1}
+.goal .bar{height:16px;background:light-dark(#CADBEA,#3d6a88);border-radius:8px}.goal .bar .a{background:#F2BA00}.goal .bar .e{background:repeating-linear-gradient(45deg,#F2BA00 0 5px,#FFF1C4 5px 10px);opacity:1}
 .goalrow div{border-top-color:var(--line)}.goalrow b{color:var(--ink)}
 #kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.goal .big{font-size:clamp(34px,5vw,50px)}.kpi{border-color:var(--line)}.kpi b{color:var(--pri2)}.kpi em{color:var(--mut)}
 .sortb{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center;color:inherit;padding:4px 0;min-height:30px}
@@ -186,7 +186,7 @@ a.lnk{color:var(--pri2)}
       <div class="gm" style="text-align:right;font-size:15px" id="gGoal"></div>
     </div>
     <div class="bar" role="img" id="gBar"></div>
-    <div class="leg"><span style="--c:var(--pri2)">Aktive Freunde (in OPTIGEM erfasst)</span><span style="--c:#79A9D6">Formular eingegangen, Erfassung offen</span><span style="--c:var(--line)">Verbleibender Bedarf</span></div>
+    <div class="leg"><span style="--c:#F2BA00">Aktive Freunde (in OPTIGEM erfasst)</span><span style="--c:repeating-linear-gradient(45deg,#F2BA00 0 3px,#FFF1C4 3px 6px)">Formular eingegangen, Erfassung offen</span><span style="--c:light-dark(#CADBEA,#3d6a88)">Verbleibender Bedarf</span></div>
     <div class="goalrow" id="gRow"></div>
   </div>
   <p class="note" style="margin:8px 2px 18px">Alle Beträge sind Zusagen, keine bestätigten Zahlungseingänge. Monatsvolumen = monatliche Zahlung + jährliche Zahlung / 12, berechnet aus Spendenbetrag und Zahlungsintervall.</p>
@@ -902,8 +902,11 @@ const subH=(h,g)=>clean(h).replaceAll('{Vorname}',esc(names(g))).replaceAll('{St
 const psH=g=>(/^\s*p\.?\s*s\b/i.test(h2t(N.ps))?'':'<b>PS:</b> ')+subH(N.ps,g);
 const figL=s=>IMG[s]?`<figure><img src="${IMG[s]}" alt="${esc(fotoCap(s))}">${fotoCap(s)?`<figcaption>${esc(fotoCap(s))}</figcaption>`:''}</figure>`:'';
 const figM=s=>IMG[s]?`<div style="margin:18px 0 12px"><img src="cid:foto-${s}" width="564" alt="${esc(fotoCap(s))}" style="display:block;width:100%;max-width:564px;height:auto;border-radius:4px">${fotoCap(s)?`<div style="font-size:13px;color:#526F82;margin-top:6px">${esc(fotoCap(s))}</div>`:''}</div>`:'';
+let LOGOW=null;
+function logoW(){if(LOGOW)return LOGOW;try{const li=document.querySelector('.logo img');if(!li.naturalWidth)return LOGO;const cv=document.createElement('canvas');cv.width=li.naturalWidth;cv.height=li.naturalHeight;const x=cv.getContext('2d');
+  x.drawImage(li,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);return LOGOW=cv.toDataURL('image/png')}catch{return LOGO}}
 function letterHTML(g){
-  return `<div class="lh"><img alt="Paul-Gerhardt-Schule Kaiserslautern" src="${LOGO}"></div><div class="lt"><h2>Gemeinsam unterwegs</h2><p>${esc(N.nr)}</p></div>
+  return `<div class="lt"><img alt="Paul-Gerhardt-Schule Kaiserslautern" src="${logoW()}"><h2>Gemeinsam unterwegs</h2><p>${esc(N.nr)}</p></div>
   <div class="lb">${figL('top')}<div class="rt" style="margin-top:18px">${subH(N.anrede,g)}</div>${hasT('intro')?`<div class="rt">${subH(N.intro,g)}</div>`:''}${RUB.map(([k,l])=>(hasT(k)?(l?`<h4>${esc(l)}</h4>`:'')+`<div class="rt">${subH(N[k],g)}</div>`:'')+figL('nach-'+k)).join('')}<div class="rt" style="margin-top:20px">${subH(N.gruss,g)}</div>${hasT('ps')?`<div class="rt" style="margin-top:18px">${psH(g)}</div>`:''}</div>
   <div class="lf">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</div>`;
 }
@@ -912,8 +915,7 @@ function mailHTML(g){
   const F="font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;";
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#e9eef2"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef2"><tr><td align="center" style="padding:20px 10px">
 <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:6px">
-<tr><td align="center" style="padding:18px 28px;border-bottom:4px solid #F2BA00"><img src="cid:pgslogo" width="180" alt="Paul-Gerhardt-Schule Kaiserslautern" style="display:block;width:180px;height:auto"></td></tr>
-<tr><td style="background:#10364E;padding:22px 28px;${F}"><div style="font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:600;color:#ffffff">Gemeinsam unterwegs</div><div style="color:#CADBEA;font-size:14px;margin-top:4px">${esc(N.nr)}</div></td></tr>
+<tr><td align="center" style="background:#10364E;padding:24px 28px 20px;border-bottom:4px solid #F2BA00;${F}"><img src="cid:pgslogo" width="170" alt="Paul-Gerhardt-Schule Kaiserslautern" style="display:block;width:170px;height:auto;margin:0 auto 16px;border:0"><div style="font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:600;color:#ffffff">Gemeinsam unterwegs</div><div style="color:#CADBEA;font-size:14px;margin-top:4px">${esc(N.nr)}</div></td></tr>
 <tr><td style="padding:8px 28px 18px;${F}font-size:16px;line-height:1.6;color:#1d2b33">${figM('top')}<div style="margin:18px 0 10px">${subH(N.anrede,g)}</div>${hasT('intro')?`<div style="margin:0 0 10px">${subH(N.intro,g)}</div>`:''}
 ${RUB.map(([k,l])=>(hasT(k)?(l?`<div style="font-family:'Roboto Slab',Georgia,serif;font-size:17px;font-weight:600;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA">${esc(l)}</div>`:'<div style="height:10px"></div>')+`<div style="margin:0 0 10px">${subH(N[k],g)}</div>`:'')+figM('nach-'+k)).join('')}
 <div style="margin:20px 0 0">${subH(N.gruss,g)}</div>${hasT('ps')?`<div style="margin:18px 0 0">${psH(g)}</div>`:''}</td></tr>
@@ -934,9 +936,9 @@ $('#pM').onclick=()=>{pvMode='m';$('#pM').setAttribute('aria-pressed',true);$('#
 function sendUI(){const r=recips(),g=hhGroups(r);
   $('#sum').innerHTML=[['Ausgabe',N.nr],['Betreff',N.betreff],['Empfänger',`${r.length} Personen in ${g.length} Mails`],['Absender',acct?.username||''],['Fotos',fotoSlots().length?`${fotoSlots().length} (${(fotoBytes()*.75/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})} MB je Mail)${fotoBytes()>3.4e6?' · zu groß, bitte Fotos reduzieren (max. ca. 2,5 MB)':''}`:'keine']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   $('#okN').textContent=g.length;$('#send').disabled=!($('#ok1').checked&&$('#ok2').checked)||!g.length}
-const LOGO_ATT={'@odata.type':'#microsoft.graph.fileAttachment',name:'pgs-logo.png',contentType:'image/png',contentId:'pgslogo',isInline:true,contentBytes:LOGO.split(',')[1]};
+const logoAtt=()=>({'@odata.type':'#microsoft.graph.fileAttachment',name:'pgs-logo-weiss.png',contentType:'image/png',contentId:'pgslogo',isInline:true,contentBytes:logoW().split(',')[1]});
 const fotoAtt=()=>fotoSlots().map(s=>({'@odata.type':'#microsoft.graph.fileAttachment',name:`foto-${s}.jpg`,contentType:'image/jpeg',contentId:'foto-'+s,isInline:true,contentBytes:IMG[s].split(',')[1]}));
-const msg=(g,to)=>({subject:N.betreff,body:{contentType:'HTML',content:mailHTML(g)},toRecipients:to.map(a=>({emailAddress:{address:a}})),attachments:[LOGO_ATT,...fotoAtt()]});
+const msg=(g,to)=>({subject:N.betreff,body:{contentType:'HTML',content:mailHTML(g)},toRecipients:to.map(a=>({emailAddress:{address:a}})),attachments:[logoAtt(),...fotoAtt()]});
 $('#test').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Sende Testmail …';
   try{const g=hhGroups(recips())[0]||[{vn:'Benny',nn:'',mail:''}];await g2send(msg(g,[acct.username]),'send');b.textContent='Testmail gesendet an '+acct.username}
   catch(x){b.textContent='Fehler: '+x.message}setTimeout(()=>{b.textContent='Testmail an mich senden';b.disabled=false},5000)};
