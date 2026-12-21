@@ -121,7 +121,10 @@ a.lnk{color:var(--pri2)}
 .tb{font:inherit;font-size:14px;min-width:40px;min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;padding:2px 8px}.tb:hover{background:var(--skyl)}
 .rt-ed{min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);line-height:1.5;overflow-wrap:anywhere;font-size:16px}
 .rt-ed.sm{min-height:70px}.rt-ed:focus{outline:2px solid var(--gold);outline-offset:1px}.rt-ed:empty::before{content:attr(data-ph);color:var(--mut)}
-.letter .rt{margin:0 0 10px}
+.letter .rt{margin:0 0 10px}.letter .lb a,.rt-ed a{color:#10364E;text-decoration:underline}:root[data-theme=dark] .rt-ed a{color:#79A9D6}
+.rtpop{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;display:grid;gap:10px}
+.rtpop .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.emo{display:flex;flex-wrap:wrap;gap:4px}.emo button{font-size:22px;line-height:1;width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer}.emo button:hover{background:var(--skyl)}
 .letter figure{margin:16px 0 12px}.letter figure img{display:block;width:100%;height:auto;border-radius:4px}.letter figcaption{font-size:13px;color:#526F82;margin-top:6px}
 @media(max-width:900px){nav.side .who{display:none}}
 </style>
@@ -737,6 +740,7 @@ function clean(html){const t=document.createElement('template');t.innerHTML=Stri
     let w=walk(c);const st=c.style||{};
     if(tg==='div'||tg==='p'||tg==='li'){if(s&&!s.endsWith('<br>'))s+='<br>';if(tg==='li')w='• '+w;if(w==='<br>'||!w){s+='<br>';return}}
     if(tg==='b'||tg==='strong'||st.fontWeight==='bold'||+st.fontWeight>=600)w=`<b>${w}</b>`;if(tg==='i'||tg==='em'||st.fontStyle==='italic')w=`<i>${w}</i>`;if(tg==='u'||/underline/.test(st.textDecoration||st.textDecorationLine||''))w=`<u>${w}</u>`;
+    if(tg==='a'){const h=(c.getAttribute('href')||'').trim();if(/^(https?:|mailto:|tel:)/i.test(h))w=`<a href="${esc(h)}" style="color:#10364E;text-decoration:underline">${w}</a>`}
     const fs=fsOf(c);if(fs)w=`<span style="font-size:${fs}px;line-height:1.35">${w}</span>`;s+=w;if((tg==='div'||tg==='p'||tg==='li')&&!w.endsWith('<br>'))s+='<br>'});return s};
   return walk(t.content).replace(/(<br>)+$/,'')}
 const p2h=s=>esc(s||'').replace(/\n/g,'<br>');
@@ -775,10 +779,37 @@ function recUI(){
   $('#rInfo').innerHTML=`<b>${r.length} Empfänger in ${hhGroups(r).length} Mails.</b> Ausgeschlossen: ${sel.filter(c=>c.nl==='n').length} ohne Einwilligung, ${sel.filter(c=>c.nl==='a').length} abgemeldet, ${sel.filter(c=>c.nl==='j'&&!/@/.test(c.mail)).length} ohne E-Mail.`;
   $('#rList').innerHTML=hhGroups(r).map(g=>`<li><span>${esc(names(g))} ${esc(g[0].nn)}</span><span class="note">${esc(g[0].mail)}</span></li>`).join('')||'<li class="note">Keine Empfänger ausgewählt.</li>';
 }
-const TB=[['bold','<b>F</b>','Fett'],['italic','<i>K</i>','Kursiv'],['underline','<u>U</u>','Unterstrichen'],['s2','<small>A</small>','Kleinere Schrift'],['s3','A','Normale Schrift'],['s5','A+','Größere Schrift'],['s6','A++','Sehr große Schrift'],['removeFormat','⌫','Formatierung entfernen']].map(([c,t,l])=>`<button type="button" class="tb" data-cmd="${c}" title="${l}" aria-label="${l}">${t}</button>`).join('');
-const RT=(k,label,ph,sm)=>`<div class="fld"><span class="lbl" id="l-${k}">${label}</span><div class="rtbar" role="toolbar" aria-label="Formatierung">${TB}</div><div class="rt-ed${sm?' sm':''}" id="r-${k}" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="l-${k}" data-k="${k}" data-ph="${esc(ph||'')}">${clean(N[k])}</div></div>`;
+const TB=[['bold','<b>F</b>','Fett'],['italic','<i>K</i>','Kursiv'],['underline','<u>U</u>','Unterstrichen'],['s2','<small>A</small>','Kleinere Schrift'],['s3','A','Normale Schrift'],['s5','A+','Größere Schrift'],['s6','A++','Sehr große Schrift'],['link','🔗','Link einfügen oder bearbeiten'],['emoji','😊','Smiley einfügen'],['removeFormat','⌫','Formatierung entfernen']].map(([c,t,l])=>`<button type="button" class="tb" data-cmd="${c}" title="${l}" aria-label="${l}">${t}</button>`).join('');
+const RT=(k,label,ph,sm)=>`<div class="fld"><span class="lbl" id="l-${k}">${label}</span><div class="rtbar" role="toolbar" aria-label="Formatierung">${TB}</div><div class="rt-ed${sm?' sm':''}" id="r-${k}" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="l-${k}" data-k="${k}" data-ph="${esc(ph||'')}">${clean(N[k])}</div><div class="rtpop hide"></div></div>`;
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;const ed=b.closest('.fld').querySelector('.rt-ed'),sel=getSelection();
+const EMO='😊 😀 😂 🙂 😉 😍 🥰 🤗 🙏 👍 👏 🙌 💪 ❤️ 💛 💙 🎉 🎄 ⭐ ✨ ☀️ 🌱 🌸 📚 ✏️ 🎒 🏫 🎓 ⛪ ✝️ 🕊️ 📅 ⏰ 📣 💡 ✅ ☕ 🍰 🎶 🚀'.split(' ');
+let RNG=null;
+const saveRng=ed=>{const s=getSelection();RNG=s.rangeCount&&ed.contains(s.anchorNode)?s.getRangeAt(0).cloneRange():null;if(!RNG){RNG=document.createRange();RNG.selectNodeContents(ed);RNG.collapse(false)}};
+const putRng=ed=>{ed.focus();const s=getSelection();s.removeAllRanges();s.addRange(RNG)};
+const commit=ed=>{N[ed.dataset.k]=ed.innerHTML;save()};
+function rtPop(b,kind){const f=b.closest('.fld'),ed=f.querySelector('.rt-ed'),pop=f.querySelector('.rtpop');
+  if(!pop.classList.contains('hide')&&pop.dataset.kind===kind){pop.classList.add('hide');return}
+  saveRng(ed);pop.dataset.kind=kind;pop.classList.remove('hide');
+  if(kind==='emoji'){pop.innerHTML=`<div class="emo">${EMO.map(x=>`<button type="button" data-emo="${x}" aria-label="${x}">${x}</button>`).join('')}</div><div><button class="btn" type="button" data-pclose>Schließen</button></div>`;return}
+  let a=RNG.startContainer;a=(a.nodeType===3?a.parentNode:a).closest('a');if(a&&!ed.contains(a))a=null;
+  pop.innerHTML=`<div class="row2"><div class="fld" style="margin:0"><label>Anzeigetext</label><input data-lt value="${esc(a?a.textContent:RNG.toString())}" placeholder="z. B. Hier geht es zum Video"></div>
+    <div class="fld" style="margin:0"><label>Adresse (Link)</label><input data-lu type="url" inputmode="url" value="${esc(a?a.getAttribute('href'):'')}" placeholder="https://…"></div></div>
+    <div class="frow"><button class="btn p" type="button" data-lok>${a?'Link ändern':'Link einfügen'}</button>${a?'<button class="btn" type="button" data-lrm>Link entfernen</button>':''}<button class="btn" type="button" data-pclose>Abbrechen</button><span class="note" data-lmsg></span></div>`;
+  pop._a=a;pop.querySelector(a||RNG.toString()?'[data-lu]':'[data-lt]').focus()}
+document.addEventListener('click',e=>{const t=e.target,pop=t.closest('.rtpop');if(!pop)return;const f=pop.closest('.fld'),ed=f.querySelector('.rt-ed');
+  if(t.closest('[data-pclose]')){pop.classList.add('hide');return}
+  const em=t.closest('[data-emo]');if(em){putRng(ed);document.execCommand('insertText',false,em.dataset.emo);saveRng(ed);commit(ed);return}
+  if(t.closest('[data-lrm]')&&pop._a){const a=pop._a;a.replaceWith(...a.childNodes);commit(ed);pop.classList.add('hide');return}
+  if(t.closest('[data-lok]')){let u=pop.querySelector('[data-lu]').value.trim(),tx=pop.querySelector('[data-lt]').value.trim();
+    if(u&&!/^(https?:|mailto:|tel:)/i.test(u))u=(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(u)?'mailto:':'https://')+u;
+    if(!u||/\s/.test(u)){pop.querySelector('[data-lmsg]').textContent='Bitte eine gültige Adresse eingeben.';return}
+    if(!tx)tx=u.replace(/^mailto:|^tel:/i,'');
+    if(pop._a){pop._a.setAttribute('href',u);pop._a.textContent=tx}
+    else{putRng(ed);const r=getSelection().getRangeAt(0);r.deleteContents();const a=document.createElement('a');a.href=u;a.textContent=tx;r.insertNode(a);
+      const sp=document.createTextNode('\u00a0');a.after(sp);r.setStartAfter(sp);r.collapse(true);getSelection().removeAllRanges();getSelection().addRange(r)}
+    commit(ed);pop.classList.add('hide')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.rtpop input')){e.preventDefault();e.target.closest('.rtpop').querySelector('[data-lok]')?.click()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;if(b.dataset.cmd==='link'||b.dataset.cmd==='emoji'){rtPop(b,b.dataset.cmd);return}const ed=b.closest('.fld').querySelector('.rt-ed'),sel=getSelection();
   if(!ed.contains(sel.anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}
   try{document.execCommand('styleWithCSS',false,false)}catch{}const c=b.dataset.cmd;
   if(c[0]==='s'&&c.length===2)document.execCommand('fontSize',false,c[1]);else document.execCommand(c,false,null);
