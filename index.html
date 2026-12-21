@@ -280,7 +280,7 @@ a.lnk{color:var(--pri2)}
       <p class="note" style="margin:12px 0 0">Hinweis: Ist die Spalte „Rubrik“ in der Liste „Freundesbrief-Notizen“ eine Auswahlspalte, neue Rubriknamen dort einmal als Auswahl ergänzen. Sonst speichert die App die Notiz ohne Rubrik.</p>
     </details>
     <div id="rubs"></div>
-    <div class="fld"><label for="nGruss">Gruß</label><textarea id="nGruss" style="min-height:70px"></textarea></div>
+    <div id="grussBox"></div>
     <div id="psBox"></div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><button class="btn" data-go="1">Zurück</button><span><button class="btn" id="reset">Entwurf leeren</button> <button class="btn p" data-go="3">Weiter zur Vorschau</button></span></div>
   </div>
@@ -479,7 +479,7 @@ async function loadAll(){
   $('#loadT').textContent='Lese Kontakte …';
   const ki=await all(`/sites/${SITE.id}/lists/${L.k.id}/items?$expand=fields&$top=500`);
   C=ki.map(it=>{
-    const vn=fv(it,'k','Vorname')||'',nn=fv(it,'k','Nachname')||'';
+    const vn=String(fv(it,'k','Vorname')||'').replace(/\s+/g,' ').trim(),nn=String(fv(it,'k','Nachname')||'').replace(/\s+/g,' ').trim();
     const name=(vn+' '+nn).trim()||fv(it,'k','Name')||fv(it,'k','Titel','Title')||'(ohne Namen)';
     const b=parseFloat(String(fv(it,'k','Spendenbetrag')??'').replace(',','.'))||0;
     const ivs=norm(fv(it,'k','Zahlungsintervall'));const iv=ivs.includes('jahr')||ivs.includes('jahrl')?'j':(ivs.includes('monat')?'m':'');
@@ -750,8 +750,8 @@ const MON_RE=/(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober
 const MONS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const nrOf=s=>{const m=String(s||'').match(/#\s*(\d+)/);return m?+m[1]:0};
 const nextNrTxt=()=>{const l=ls.get('fk-nr-last',null);return l?`Freundesbrief #${l.n+1} | ${monName(shiftM(l.m,1))}`:`Freundesbrief #1 | ${monName(TODAY.slice(0,7))}`};
-const DEF={nr:nextNrTxt(),intro:'',ps:'',fmt:2,betreff:'Gemeinsam unterwegs – Der Freundesbrief',anrede:'Hallo {Vorname},',gruss:'Liebe Grüße\nBenny',...Object.fromEntries(RUB.map(r=>[r[0],'']))};
-const NST=ls.get('fk-brief',{});if(!NST.fmt){Object.keys(NST).forEach(k=>{if(!['nr','betreff','anrede','gruss','foto'].includes(k)&&typeof NST[k]==='string')NST[k]=p2h(NST[k])});NST.fmt=2}
+const DEF={nr:nextNrTxt(),intro:'',ps:'',fmt:3,betreff:'Gemeinsam unterwegs – Der Freundesbrief',anrede:'Hallo {Vorname},',gruss:'Liebe Grüße<br>Benny',...Object.fromEntries(RUB.map(r=>[r[0],'']))};
+const NST=ls.get('fk-brief',{});if(!NST.fmt){Object.keys(NST).forEach(k=>{if(!['nr','betreff','anrede','gruss','foto'].includes(k)&&typeof NST[k]==='string')NST[k]=p2h(NST[k])});NST.fmt=2}if(NST.fmt<3){if(typeof NST.gruss==='string')NST.gruss=p2h(NST.gruss);NST.fmt=3}
 let N={...DEF,...NST};
 const save=()=>ls.set('fk-brief',N);
 const RDEF=`- Du-Form, herzlich und persönlich, mit einem Augenzwinkern. Nicht werblich, nicht pathetisch.
@@ -767,7 +767,7 @@ let RG=ls.get('fk-regeln',{r:RDEF,st:''});const saveRG=()=>ls.set('fk-regeln',RG
 const rStat={A:true,E:true,O:false,X:false};let step=1,pvMode='d',aiPrev=null;
 const recips=()=>C.filter(c=>rStat[c.st]&&c.nl==='j'&&/@/.test(c.mail));
 function hhGroups(r){const m=new Map();r.forEach(c=>{const k=c.mail.toLowerCase();m.has(k)?m.get(k).push(c):m.set(k,[c])});return [...m.values()]}
-const names=g=>g.map(c=>c.vn).join(' und ');
+const names=g=>g.map(c=>String(c.vn||'').trim()).join(' und ');
 function stepsUI(){
   $('#steps').innerHTML=['Empfänger','Inhalt','Vorschau','Versand'].map((l,i)=>`<button data-go="${i+1}" ${step===i+1?'aria-current="step"':''} class="${i+1<step?'done':''}"><span>${i+1<step?'✓':i+1}</span>${l}</button>`).join('');
   for(let i=1;i<=4;i++)$('#st'+i).classList.toggle('hide',i!==step);
@@ -816,13 +816,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)retu
   N[ed.dataset.k]=ed.innerHTML;save()});
 document.addEventListener('paste',e=>{const ed=e.target.closest&&e.target.closest('.rt-ed');if(!ed)return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
 function editor(){
-  $('#nNr').value=N.nr;$('#nBetreff').value=N.betreff;$('#nAnrede').value=N.anrede;$('#nGruss').value=N.gruss;
+  $('#nNr').value=N.nr;$('#nBetreff').value=N.betreff;$('#nAnrede').value=N.anrede;$('#grussBox').innerHTML=RT('gruss','Gruß','z. B. Liebe Grüße, Benny',1);
   $('#introBox').innerHTML=RT('intro','Ein paar Sätze direkt unter der Anrede (ohne Überschrift, optional)','z. B. ein, zwei persönliche Sätze zum Einstieg',1);
   $('#psBox').innerHTML=RT('ps','PS (optional, erscheint unter dem Gruß)','z. B. Hinweis auf einen Termin',1);
   $('#rubs').innerHTML=slotHTML('top','am Anfang einfügen')+RUB.map(([k,l])=>RT(k,l?esc(l):'Textfeld ohne Überschrift')+slotHTML('nach-'+k,l?`nach „${esc(l)}“ einfügen`:'nach diesem Textfeld einfügen')).join('')+'<p class="note" style="margin-top:-6px">{Stand} setzt den aktuellen Stand zum Finanzierungsziel ein. Fotos werden automatisch verkleinert und nur in diesem Browser gespeichert.</p>';
   rubEd();
 }
-document.addEventListener('input',e=>{const t=e.target,m={nNr:'nr',nBetreff:'betreff',nAnrede:'anrede',nGruss:'gruss'};if(t.dataset.k)N[t.dataset.k]=t.isContentEditable?t.innerHTML:t.value;else if(m[t.id])N[m[t.id]]=t.value;else return;save()});
+document.addEventListener('input',e=>{const t=e.target,m={nNr:'nr',nBetreff:'betreff',nAnrede:'anrede'};if(t.dataset.k)N[t.dataset.k]=t.isContentEditable?t.innerHTML:t.value;else if(m[t.id])N[m[t.id]]=t.value;else return;save()});
 document.addEventListener('change',e=>{const k=e.target.dataset.rs;if(k){rStat[k]=e.target.checked;recUI()}if(e.target.id==='pv')preview();if(e.target.id==='ok1'||e.target.id==='ok2')$('#send').disabled=!($('#ok1').checked&&$('#ok2').checked)||!recips().length});
 $('#reset').onclick=()=>{if(!confirm('Den ganzen Entwurf mit Texten und Fotos leeren?'))return;N={...DEF,nr:nextNrTxt()};IMG={};idb.clear().catch(()=>{});save();editor()};
 const stand=()=>{const Z=C.filter(c=>c.st==='A'||c.st==='E'),mv=sum(Z,'mv');return `Aktuell tragen ${Z.filter(c=>c.betrag).length} Zusagen rund ${eur(Math.round(mv),0)} im Monat, das sind ${Math.round(mv/GOAL*100)} % unseres Ziels.`};
@@ -833,7 +833,7 @@ const figL=s=>IMG[s]?`<figure><img src="${IMG[s]}" alt="${esc(fotoCap(s))}">${fo
 const figM=s=>IMG[s]?`<div style="margin:18px 0 12px"><img src="cid:foto-${s}" width="564" alt="${esc(fotoCap(s))}" style="display:block;width:100%;max-width:564px;height:auto;border-radius:4px">${fotoCap(s)?`<div style="font-size:13px;color:#526F82;margin-top:6px">${esc(fotoCap(s))}</div>`:''}</div>`:'';
 function letterHTML(g){
   return `<div class="lh"><img alt="Paul-Gerhardt-Schule Kaiserslautern" src="${LOGO}"></div><div class="lt"><h2>Gemeinsam unterwegs</h2><p>${esc(N.nr)}</p></div>
-  <div class="lb">${figL('top')}<p style="margin-top:18px">${esc(sub(N.anrede,g))}</p>${hasT('intro')?`<div class="rt">${subH(N.intro,g)}</div>`:''}${RUB.map(([k,l])=>(hasT(k)?(l?`<h4>${esc(l)}</h4>`:'')+`<div class="rt">${subH(N[k],g)}</div>`:'')+figL('nach-'+k)).join('')}<p style="margin-top:20px">${esc(sub(N.gruss,g))}</p>${hasT('ps')?`<div class="rt" style="margin-top:18px">${psH(g)}</div>`:''}</div>
+  <div class="lb">${figL('top')}<p style="margin-top:18px">${esc(sub(N.anrede,g))}</p>${hasT('intro')?`<div class="rt">${subH(N.intro,g)}</div>`:''}${RUB.map(([k,l])=>(hasT(k)?(l?`<h4>${esc(l)}</h4>`:'')+`<div class="rt">${subH(N[k],g)}</div>`:'')+figL('nach-'+k)).join('')}<div class="rt" style="margin-top:20px">${subH(N.gruss,g)}</div>${hasT('ps')?`<div class="rt" style="margin-top:18px">${psH(g)}</div>`:''}</div>
   <div class="lf">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</div>`;
 }
 const br=s=>esc(s).replace(/\n/g,'<br>');
@@ -845,7 +845,7 @@ function mailHTML(g){
 <tr><td style="background:#10364E;padding:22px 28px;${F}"><div style="font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:600;color:#ffffff">Gemeinsam unterwegs</div><div style="color:#CADBEA;font-size:14px;margin-top:4px">${esc(N.nr)}</div></td></tr>
 <tr><td style="padding:8px 28px 18px;${F}font-size:16px;line-height:1.6;color:#1d2b33">${figM('top')}<p style="margin:18px 0 10px">${br(sub(N.anrede,g))}</p>${hasT('intro')?`<div style="margin:0 0 10px">${subH(N.intro,g)}</div>`:''}
 ${RUB.map(([k,l])=>(hasT(k)?(l?`<div style="font-family:'Roboto Slab',Georgia,serif;font-size:17px;font-weight:600;color:#10364E;margin:20px 0 6px;padding-top:14px;border-top:1px solid #CADBEA">${esc(l)}</div>`:'<div style="height:10px"></div>')+`<div style="margin:0 0 10px">${subH(N[k],g)}</div>`:'')+figM('nach-'+k)).join('')}
-<p style="margin:20px 0 0">${br(sub(N.gruss,g))}</p>${hasT('ps')?`<div style="margin:18px 0 0">${psH(g)}</div>`:''}</td></tr>
+<div style="margin:20px 0 0">${subH(N.gruss,g)}</div>${hasT('ps')?`<div style="margin:18px 0 0">${psH(g)}</div>`:''}</td></tr>
 <tr><td style="background:#f2f5f7;padding:16px 28px;${F}font-size:12.5px;line-height:1.5;color:#526F82">Benjamin Wirtz · Geschäftsführer · Paul-Gerhardt-Schule Kaiserslautern<br>Du erhältst diesen Freundesbrief, weil du dem Empfang zugestimmt hast. Wenn du ihn nicht mehr bekommen möchtest, antworte einfach mit „Abmelden“.</td></tr>
 </table></td></tr></table></body></html>`;
 }
